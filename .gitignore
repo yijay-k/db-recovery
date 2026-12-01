@@ -1,0 +1,22 @@
+# secrets
+.env
+*.keyfile
+
+# local runtime data
+.venv/
+.runtime/
+backups/
+data/raw/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# os
+.DS_Store
+*.egg-info/
+
+/trash-bin

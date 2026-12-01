@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dbrecovery"
+version = "0.2.0"
+description = "Comparative study of backup and recovery techniques in MySQL and MongoDB"
+requires-python = ">=3.11"
+dependencies = [
+  "PyMySQL==1.2.4",
+  "cryptography==50.0.2",
+  "pymongo==4.20.2",
+  "psutil==7.2.2",
+  "python-dotenv==1.2.4",
+]
+
+[project.optional-dependencies]
+analysis = ["pandas==3.1.2", "matplotlib==3.11.2"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6", "mypy==2.4.1"]
+
+[project.scripts]
+dbrecovery = "dbrecovery.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dbrecovery*"]
+
+[tool.setuptools.package-data]
+"dbrecovery.engines.mysql" = ["schema.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs a running MySQL and/or MongoDB (skipped otherwise)"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["dbrecovery"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+
+[tool.mypy]
+ignore_missing_imports = true
