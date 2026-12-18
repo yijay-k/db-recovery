@@ -16,7 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-analysis = ["pandas==3.1.2", "matplotlib==3.11.2"]
+analysis = ["pandas==3.1.2", "matplotlib==3.11.2", "openpyxl==3.1.5"]
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "ruff==0.17.6", "mypy==2.4.1"]
 
 [project.scripts]

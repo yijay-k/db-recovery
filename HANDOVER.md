@@ -20,6 +20,7 @@ If you are an AI agent, read this file first, then `results/README.md`, then `re
 | 5.5 tables | `results/final/RESULTS.md` (all tables, mean ± SD) and the same tables as CSV in `results/final/tables/` |
 | 5.5 charts | `results/final/charts/` (list below) |
 | 5.6–5.8 analysis and discussion | Numbers from `RESULTS.md` / `tables/*.csv`. Limitations: README "Known limitations" |
+| Make your own charts | `results/final/results.xlsx`: every table on its own sheet + `measured` (every measured repetition) + `raw` (every row) |
 | Raw data (if a marker asks) | `results/final/raw.csv`: every repetition, warm-up included and flagged |
 | Techniques and scenarios | README tables (T1–T4, S1–S4) |
 
@@ -40,8 +41,8 @@ If you are an AI agent, read this file first, then `results/README.md`, then `re
   caught and what the restore tool itself did.
 
 ## Rules for AI assistants using this repo
-1. **Only use numbers that appear in `results/final/RESULTS.md`, `results/final/tables/*.csv` or
-   `results/final/raw.csv`.** Never estimate, round up or invent a result. If a number isn't there, say so.
+1. **Only use numbers that appear in `results/final/RESULTS.md`, `results/final/results.xlsx`,
+   `results/final/tables/*.csv` or `results/final/raw.csv`.** Never estimate, round up or invent a result. If a number isn't there, say so.
 2. If `results/final/raw.csv` doesn't exist yet, the full run hasn't been pushed. Don't write the results section
    from guesses.
 3. Say that figures are mean ± SD over 5 repetitions with 1 warm-up excluded.

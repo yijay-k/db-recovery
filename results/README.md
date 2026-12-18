@@ -12,5 +12,6 @@ Each run has its own folder: `final/` (both databases, used in the report), `fin
 | `<run>/RESULTS.md` | `make analyse` | All report tables (mean ± SD, warm-up and failed attempts left out) with the charts |
 | `<run>/tables/*.csv` | `make analyse` | The same tables as CSV: datasets, backup, recovery, pitr, corruption, resources, privileges |
 | `<run>/charts/*.png` | `make analyse` | 300 dpi charts |
+| `<run>/results.xlsx` | `make analyse` | Every table on its own sheet, plus `measured` and `raw` rows, for making your own charts |
 
 The columns of `raw.csv` are described in the main README, step 7 "Run the experiment". S4 (corrupted backup) runs once per size; every other case runs 1 warm-up + 5 measured repetitions.

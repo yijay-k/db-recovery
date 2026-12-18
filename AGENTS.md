@@ -10,6 +10,17 @@ how to set it up from zero, how to check each step, how to fix common problems, 
    Run each step's **Check** before moving on.
 4. Follow the [rules](#7-rules-for-agents) at all times, especially the ones about passwords.
 
+> **Writing the report, not running the code?** You don't need any setup. The results are already in the repo:
+> - `HANDOVER.md`: what to use for which part of the report, and the rules for using the numbers.
+> - `results/final/RESULTS.md`: every results table (mean ± SD over 5 repetitions, 1 warm-up left out) with the charts.
+> - `results/final/charts/*.png`: the charts, 300 dpi, ready for the report.
+> - `results/final/results.xlsx`: every table on its own sheet, plus every measured repetition (`measured`) and
+>   every raw row (`raw`). Open it in Excel or Google Sheets to make your own charts.
+> - `results/final/tables/*.csv` and `results/final/raw.csv`: the same data as plain CSV.
+> - `results/final/environment.json`: machine, server and tool versions, for the test-environment table.
+>
+> Only use numbers that are in these files. If `results/final/` doesn't exist yet, the full run hasn't been pushed.
+
 ---
 
 ## 1. What this project is
@@ -50,7 +61,7 @@ shop data, then measures which one recovers faster, with less data lost, and wit
 | Code audit | Done, see `docs/AUDIT.md` |
 | Experiment runner (S1–S4 × sizes × repetitions → CSV) | Done. Unit-tested; live-tested on MongoDB. MySQL part runs after `make mysql-setup` |
 | **Full experiment run (`make experiment`)** | **Not run yet** (needs MySQL setup + Olist data) |
-| Charts / results tables (`make analyse`) | Done, unit-tested. Fill in after the full run |
+| Charts / results tables / Excel workbook (`make analyse`) | Done. Real results land in `results/final/` after the full run |
 | Literature notes for the report | In `report-notes/` (students write the final prose) |
 
 ---

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from dbrecovery.analysis import charts, summary
+from dbrecovery.analysis import charts, summary, workbook
 from dbrecovery.config import PROJECT_ROOT
 from dbrecovery.engines.mongo.server import OPLOG_REPLAY_ROLE
 from dbrecovery.engines.mysql.setup import ADMIN_GLOBAL, BACKUP_GLOBAL, BACKUP_SCHEMA
@@ -151,6 +151,8 @@ def _header(run_dir: Path, raw: pd.DataFrame, df: pd.DataFrame) -> str:
         f"({warm} warm-up and {errors} failed attempts left out)",
         "- Times are mean ± standard deviation over the measured runs. Every table is also in `tables/*.csv`;"
         " charts are 300 dpi PNGs in `charts/`.",
+        "- To make your own charts: `results.xlsx` has every table on its own sheet, plus every measured"
+        " repetition (`measured`) and every raw row (`raw`).",
     ]
     return "\n".join(lines)
 
@@ -195,6 +197,7 @@ def build(run_dir: Path) -> Path:
                                             ["T1 backup", "T2 backup", "S1-T1 restore", "S3-T3 restore"],
                                             chart_dir / "resources.png"),
     }
+    workbook.write_workbook(run_dir / "results.xlsx", tables, df, raw)
     page = "\n\n".join([_header(run_dir, raw, df), *_sections(df, tables, figs)]) + "\n"
     out = run_dir / "RESULTS.md"
     out.write_text(page)

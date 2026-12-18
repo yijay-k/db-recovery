@@ -7,6 +7,17 @@ The same real dataset (Kaggle **Olist** Brazilian e-commerce) is loaded into **M
 Both are backed up, damaged on purpose, and recovered. The experiment measures time, size, CPU, memory, data loss
 and integrity.
 
+> **Writing the report, not running the code?** You don't need any setup. The results are already in the repo:
+> - `HANDOVER.md`: what to use for which part of the report, and the rules for using the numbers.
+> - `results/final/RESULTS.md`: every results table (mean ± SD over 5 repetitions, 1 warm-up left out) with the charts.
+> - `results/final/charts/*.png`: the charts, 300 dpi, ready for the report.
+> - `results/final/results.xlsx`: every table on its own sheet, plus every measured repetition (`measured`) and
+>   every raw row (`raw`). Open it in Excel or Google Sheets to make your own charts.
+> - `results/final/tables/*.csv` and `results/final/raw.csv`: the same data as plain CSV.
+> - `results/final/environment.json`: machine, server and tool versions, for the test-environment table.
+>
+> Only use numbers that are in these files. If `results/final/` doesn't exist yet, the full run hasn't been pushed.
+
 | | Technique | MySQL | MongoDB |
 |---|---|---|---|
 | T1 | Full logical backup | `mysqldump --single-transaction` | `mongodump` |
