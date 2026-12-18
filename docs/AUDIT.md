@@ -46,5 +46,7 @@ Tests: 82 passed, 5 skipped (MySQL). Coverage is 81% with MySQL skipped.
 - All MySQL integration tests (blocked on `MYSQL_ROOT_PASSWORD`, then `make mysql-setup`). In particular, whether
   `SESSION_VARIABLES_ADMIN` is enough for `SET sql_log_bin` on 9.0. Setup checks this and names the missing
   privilege if not.
-- The experiment runner (scenarios S1–S4, repetitions, CSV output) isn't written yet and needs the same audit once
-  it is.
+- The experiment runner now exists (`dbrecovery/experiment/`). Its MySQL path ran end to end on a MySQL 8.0 test
+  server (with only `SHOW BINARY LOG STATUS` swapped for the 8.0 syntax); the MongoDB path reuses exactly the calls
+  in the passing MongoDB integration tests but has not yet run end to end. The first `make run-quick` on the Mac is
+  that check.

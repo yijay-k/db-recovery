@@ -20,3 +20,6 @@ htmlcov/
 *.egg-info/
 
 /trash-bin
+
+# smoke-test output
+results/smoke/

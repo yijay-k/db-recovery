@@ -5,6 +5,8 @@
   mongo start|stop|status
   mysql setup          create least-privilege accounts (needs MYSQL_ROOT_PASSWORD once)
   data summary         load Olist and print row counts for every experiment size
+  run                  run the experiment (S1-S4 x sizes x repetitions) -> results/raw_results.csv
+  analyse              mean/SD tables + charts -> results/summary.csv, results/tables.md, charts/
 """
 from __future__ import annotations
 
@@ -144,6 +146,42 @@ def cmd_data(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    from dbrecovery.config import DATASET_SIZES, REPETITIONS, RESULTS_DIR, SIZE_ORDERS, WARMUP_RUNS
+    from dbrecovery.data.olist import load_olist
+    from dbrecovery.experiment.adapters import make_adapters
+    from dbrecovery.experiment.runner import Plan, run_experiment
+
+    allowed = set(DATASET_SIZES) | set(SIZE_ORDERS)
+    bad = [z for z in args.sizes if z not in allowed]
+    if bad:
+        raise ValueError(f"Unknown size(s) {bad}; choose from {sorted(allowed)}")
+    out_dir = Path(args.out) if args.out else RESULTS_DIR
+    plan = Plan(engines=tuple(args.engines), sizes=tuple(args.sizes),
+                reps=REPETITIONS if args.reps is None else args.reps,
+                warmup=WARMUP_RUNS if args.warmup is None else args.warmup, out_dir=out_dir)
+    data_dir = Path(args.data) if args.data else DATA_RAW_DIR
+    summary = run_experiment(plan, make_adapters(list(args.engines)), lambda: load_olist(data_dir))
+    print(f"Finished: {summary['ran']} repetition(s) run, {summary['failed']} failed, "
+          f"{summary['skipped']} already done. Raw results: {out_dir / 'raw_results.csv'}")
+    if summary["failed"]:
+        print("Some repetitions failed (see failed_reps.csv). Run the same command again to retry them.")
+    return 1 if summary["failed"] else 0
+
+
+def cmd_analyse(args: argparse.Namespace) -> int:
+    from dbrecovery.analysis.charts import make_charts
+    from dbrecovery.analysis.summary import write_summary
+    from dbrecovery.config import CHARTS_DIR, RESULTS_DIR
+
+    results = Path(args.results) if args.results else RESULTS_DIR
+    charts_dir = Path(args.charts) if args.charts else CHARTS_DIR
+    _, summary = write_summary(results / "raw_results.csv", results)
+    charts = make_charts(summary, charts_dir)
+    print(f"Wrote {results / 'summary.csv'}, {results / 'tables.md'} and {len(charts)} chart(s) in {charts_dir}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="dbrecovery", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -160,6 +198,18 @@ def build_parser() -> argparse.ArgumentParser:
     data = sub.add_parser("data", help="dataset utilities")
     data.add_argument("action", choices=("summary",))
     data.set_defaults(fn=cmd_data)
+    run = sub.add_parser("run", help="run the experiment; safe to re-run (skips finished repetitions)")
+    run.add_argument("--engines", nargs="+", default=["mysql", "mongodb"], choices=["mysql", "mongodb"])
+    run.add_argument("--sizes", nargs="+", default=list(DATASET_SIZES))
+    run.add_argument("--reps", type=int, default=None, help="measured repetitions (default 5)")
+    run.add_argument("--warmup", type=int, default=None, help="warm-up repetitions (default 1)")
+    run.add_argument("--out", default=None, help="results folder (default results/)")
+    run.add_argument("--data", default=None, help="folder with the olist_*.csv files (default data/raw/)")
+    run.set_defaults(fn=cmd_run)
+    analyse = sub.add_parser("analyse", help="mean/SD tables and charts from raw_results.csv")
+    analyse.add_argument("--results", default=None, help="results folder (default results/)")
+    analyse.add_argument("--charts", default=None, help="charts folder (default charts/)")
+    analyse.set_defaults(fn=cmd_analyse)
     return parser
 
 

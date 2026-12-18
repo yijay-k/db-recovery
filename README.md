@@ -55,6 +55,8 @@ make env
 ```
 Open `.env` and type your real MySQL root password after `MYSQL_ROOT_PASSWORD=`. It's only used once, in step 3.
 
+> Writing the report? [HANDOVER.md](HANDOVER.md) lists every result, table and chart.
+>
 > Using an AI coding agent? Point it at [AGENTS.md](AGENTS.md). That file has everything it needs to explain the
 > project and walk you through setup.
 
@@ -97,7 +99,29 @@ down.
 
 Stop MongoDB with `make mongo-stop`. Run `make help` to list all commands.
 
-> The full experiment runner (`make run`) and the charts are the next step and are not built yet.
+### 7. Run the experiment
+```bash
+make run          # all sizes (10k, 25k, 50k, full, 5x), 1 warm-up + 5 repetitions, both databases
+make run-fast     # same without the slow 5x size
+make run-quick    # 2-minute smoke test on 1k orders, written to results/smoke/ (not committed)
+```
+Every measured step becomes one row in `results/raw_results.csv`. A repetition is written only once it has fully
+finished, so you can stop with Ctrl-C at any time and run the same command again: it skips what's done and retries
+anything in `results/failed_reps.csv`. Keep the laptop plugged in, awake and otherwise idle while it runs.
+
+### 8. Tables and charts
+```bash
+make analyse
+```
+Writes `results/summary.csv` (n, mean, SD for every step), `results/tables.md` (report tables, mean ± SD) and
+`charts/fig*.png`. Warm-up rows are left out.
+
+### 9. Share with the group
+```bash
+make share        # commits results/ and charts/ and pushes them to main
+```
+`make experiment` does doctor + run + analyse in one go. See [HANDOVER.md](HANDOVER.md) for what each output is
+for in the report.
 
 ---
 
@@ -105,12 +129,16 @@ Stop MongoDB with `make mongo-stop`. Run `make help` to list all commands.
 ```
 dbrecovery/
   config.py              settings from .env (frozen dataclasses, database-name allow-list)
-  cli.py, __main__.py    python -m dbrecovery {doctor, mongo, mysql, data}
+  cli.py, __main__.py    python -m dbrecovery {doctor, mongo, mysql, data, run, analyse}
   data/                  schema (single source of truth), Olist loader, Tables, MongoDB document model
   engines/mysql/         client (load/snapshot), backup, restore (+ PITR), setup (accounts), schema.sql
   engines/mongo/         client, backup (+ oplog), restore (+ replay), server (start/stop/accounts), tools
   integrity/             fingerprint (completeness, RPO, integrity), manifest (SHA-256 + corruption)
   util/                  proc (measured tool runs), secrets (option files), safety (path/env guards)
+  experiment/            runner (S1-S4 x sizes x reps), engine adapters, S3 workload, raw results CSV
+  analysis/              mean/SD summary, report tables, charts
+results/                 raw_results.csv, summary.csv, tables.md (see results/README.md)
+charts/                  figures for the report
 tests/unit, tests/integration, tests/fixtures/olist
 report-notes/            notes for the human-written report
 ```

@@ -3,6 +3,9 @@
 You are helping someone use this repository. This file has everything you need. It explains what the project is,
 how to set it up from zero, how to check each step, how to fix common problems, and the rules you must follow.
 
+**Helping write the report, not run the code?** Read [HANDOVER.md](HANDOVER.md) instead: it says where every
+result, table and chart is and which numbers you may use.
+
 **How to use this file:** read all of it, then:
 1. Explain the project to the user in plain language (use the [summary](#1-what-this-project-is)).
 2. Run `make doctor` (or step 0 below if `.venv` doesn't exist). It shows what's already working.
@@ -48,8 +51,9 @@ shop data, then measures which one recovers faster, with less data lost, and wit
 | Backups and restores T1–T4, MySQL | Done, unit-tested. Integration tests run only after `make mysql-setup` |
 | Integrity checker (completeness, records lost, stale rows) | Done, tested |
 | Code audit | Done, see `docs/AUDIT.md` |
-| **Experiment runner (S1–S4 × sizes × repetitions → CSV)** | **Not built yet** |
-| **Charts / results tables** | **Not built yet** |
+| Experiment runner (S1–S4 × sizes × repetitions → CSV, resumable) | Done. Unit-tested with a fake engine; MySQL path run live (MySQL 8.0 test box). MongoDB path not yet run live |
+| Charts / results tables (`make analyse`) | Done, tested |
+| **Real results** | **Pending: someone must run `make run` on the Mac, then `make analyse` and `make share`** |
 | Literature notes for the report | In `report-notes/` (students write the final prose) |
 
 ---
@@ -147,6 +151,9 @@ reason says why.
 | `make test-unit` | Fast tests, no databases needed |
 | `make test` | All tests (integration tests use the separate `shopdb_test` database) |
 | `make coverage` | Tests with a coverage report (target ≥ 80%) |
+| `make run` / `run-fast` / `run-quick` | Run the experiment (resumable) / without 5× / 2-minute smoke test |
+| `make analyse` | Mean ± SD tables and charts from `results/raw_results.csv` |
+| `make share` | Commit `results/` + `charts/` and push to main |
 | `make clean` | Delete caches and `backups/` (keeps `.env`, data and servers) |
 
 Everything also works as `.venv/bin/python -m dbrecovery <command>`. Add `-v` for full error details.
@@ -180,7 +187,7 @@ and authentication database `admin`. For MySQL, use any client on `127.0.0.1:330
 dbrecovery/
   config.py            settings from .env (frozen dataclasses); database-name allow-list
   envfile.py           creates/completes .env (make env)
-  cli.py, __main__.py  python -m dbrecovery {env, doctor, mongo, mysql, data}
+  cli.py, __main__.py  python -m dbrecovery {env, doctor, mongo, mysql, data, run, analyse}
   data/schema.py       SINGLE SOURCE OF TRUTH: entities and columns shared by both databases
   data/olist.py        Olist CSV loader, deterministic subsets, 5x scale-up
   data/tables.py       immutable Tables + foreign-key checker
@@ -193,6 +200,9 @@ dbrecovery/
                        manifest (SHA-256 manifests + deliberate corruption for S4)
   util/                proc (runs + measures tool pipelines), secrets (0600 option files),
                        safety (path/env guards)
+  experiment/          runner.py (the S1-S4 loop), adapters.py (one interface over both engines),
+                       workload.py (S3 writes + accidental delete), results.py (CSV, resume)
+  analysis/            summary.py (mean/SD, tables.md), charts.py (charts/fig*.png)
 tests/unit/            no database needed
 tests/integration/     live databases; uses shopdb_test; skips if a server is down
 tests/fixtures/olist/  tiny Olist-format CSVs for tests
