@@ -199,18 +199,20 @@ and authentication database `admin`. For MySQL, use any client on `127.0.0.1:330
 dbrecovery/
   config.py            settings from .env (frozen dataclasses); database-name allow-list
   envfile.py           creates/completes .env (make env)
-  cli.py, __main__.py  python -m dbrecovery {env, doctor, mongo, mysql, data}
+  cli.py, __main__.py  python -m dbrecovery {env, doctor, mongo, mysql, data, experiment, analyse}
   data/schema.py       SINGLE SOURCE OF TRUTH: entities and columns shared by both databases
   data/olist.py        Olist CSV loader, deterministic subsets, 5x scale-up
-  data/tables.py       immutable Tables + foreign-key checker
+  data/tables.py       immutable Tables, group_by_order, foreign-key checker
   data/document_model.py  rows <-> MongoDB documents (items + payments embedded in orders)
   engines/mysql/       client (load/snapshot/binlog position), backup (dump, binlog backup),
                        restore (dump replay, safe PITR), setup (accounts), schema.sql
   engines/mongo/       client, backup (dump, oplog), restore (restore, oplog replay),
                        server (start/stop/accounts), tools
-  experiments/         runner (matrix, lazy reloads, resume, error rows), cases (S1–S4), workload (S3 writes),
-                       mysql_engine/mongo_engine adapters, results (CSV columns), environment (versions)
-  analysis/            summary (mean ± SD tables), charts (PNG, 300 dpi), report (RESULTS.md, README section)
+  experiments/         command (CLI: run/merge), base (Engine protocol), runner (matrix, lazy reloads, resume,
+                       error rows), cases (S1–S4), workload (S3 writes), mysql_engine/mongo_engine adapters,
+                       results (CSV columns), environment (versions), merge (join per-engine runs)
+  analysis/            summary (mean ± SD tables), charts (PNG, 300 dpi), report (RESULTS.md, README section),
+                       workbook (results.xlsx)
   integrity/           fingerprint (completeness, records lost, stale rows, integrity),
                        manifest (SHA-256 manifests + deliberate corruption for S4)
   util/                proc (runs + measures tool pipelines), secrets (0600 option files),

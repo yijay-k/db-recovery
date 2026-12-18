@@ -12,7 +12,7 @@ import random
 from dataclasses import dataclass
 
 from dbrecovery.config import DELETE_FRACTION, POST_BACKUP_UPDATES, POST_BACKUP_WRITES, SAMPLE_SEED
-from dbrecovery.data.tables import Row, Tables
+from dbrecovery.data.tables import Row, Tables, group_by_order
 
 MAX_ID_LENGTH = 40               # VARCHAR(40) keys in schema.sql
 STATUS_CHANGE = ("canceled", "delivered")
@@ -32,14 +32,8 @@ class Workload:
         return len(self.new_orders) + len(self.new_items) + len(self.new_payments)
 
 
-def _children(rows: tuple[Row, ...]) -> dict[str, list[Row]]:
-    grouped: dict[str, list[Row]] = {}
-    for row in rows:
-        grouped.setdefault(row[0], []).append(row)
-    return grouped
-
-
 def _new_status(current: str | None) -> str:
+    """Flip between the two STATUS_CHANGE values so every update really changes the row."""
     return STATUS_CHANGE[1] if current == STATUS_CHANGE[0] else STATUS_CHANGE[0]
 
 
@@ -51,6 +45,7 @@ def make_workload(
     delete_fraction: float = DELETE_FRACTION,
     seed: int = SAMPLE_SEED,
 ) -> Workload:
+    """Deterministic S3 workload for `tables` (same seed -> same changes for both engines)."""
     if not 0 < delete_fraction < 1:
         raise ValueError("delete_fraction must be between 0 and 1")
     orders = sorted(tables.rows["orders"], key=lambda o: o[0])
@@ -65,7 +60,7 @@ def make_workload(
     picked = rng.sample(survivors, min(updates, len(survivors)))
     status_updates = tuple(sorted((o[0], _new_status(o[2])) for o in picked))
 
-    items, pays = _children(tables.rows["order_items"]), _children(tables.rows["payments"])
+    items, pays = group_by_order(tables.rows["order_items"]), group_by_order(tables.rows["payments"])
     clones: list[Row] = []
     new_items: list[Row] = []
     new_pays: list[Row] = []

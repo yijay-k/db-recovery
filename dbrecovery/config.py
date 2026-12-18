@@ -21,7 +21,6 @@ load_dotenv(PROJECT_ROOT / ".env")
 DATA_RAW_DIR = PROJECT_ROOT / "data" / "raw"
 BACKUP_DIR = PROJECT_ROOT / "backups"
 RESULTS_DIR = PROJECT_ROOT / "results"
-CHARTS_DIR = PROJECT_ROOT / "charts"
 RUNTIME_DIR = PROJECT_ROOT / ".runtime"          # local mongod data, logs, keyfile
 
 # ---- Experiment constants -------------------------------------------------
@@ -65,6 +64,7 @@ def _int(name: str, default: int) -> int:
 
 
 def validate_database_name(name: str) -> str:
+    """Return `name` if it is one of the two benchmark databases, else raise ConfigError."""
     if not ALLOWED_DATABASE_RE.match(name):
         raise ConfigError(
             f"Refusing to use database {name!r}: only shopdb_bench / shopdb_test are allowed, "

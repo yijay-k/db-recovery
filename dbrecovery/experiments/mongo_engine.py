@@ -1,7 +1,6 @@
 """MongoDB adapter for the experiment runner (wraps engines/mongo)."""
 from __future__ import annotations
 
-from itertools import islice
 from pathlib import Path
 from typing import Iterable
 
@@ -11,7 +10,7 @@ from pymongo import UpdateOne
 from dbrecovery.config import DELETE_CHUNK, LOAD_BATCH_SIZE, S2_TABLE, MongoConfig
 from dbrecovery.data.document_model import order_document
 from dbrecovery.data.schema import MONGO_COLLECTIONS
-from dbrecovery.data.tables import Row, Tables
+from dbrecovery.data.tables import Tables, group_by_order
 from dbrecovery.engines.mongo import backup, client, restore
 from dbrecovery.experiments.base import Artifact, LogBackup
 from dbrecovery.experiments.workload import Workload
@@ -27,20 +26,9 @@ LAYOUT = {
 }
 
 
-def _by_order(rows: Iterable[Row]) -> dict[str, list[Row]]:
-    grouped: dict[str, list[Row]] = {}
-    for row in rows:
-        grouped.setdefault(row[0], []).append(row)
-    return grouped
-
-
-def _batches(items: Iterable, size: int) -> Iterable[list]:
-    it = iter(items)
-    while batch := list(islice(it, size)):
-        yield batch
-
-
 class MongoEngine:
+    """The runner's Engine protocol (experiments/base.py) for MongoDB."""
+
     name = "mongodb"
 
     def __init__(self, cfg: MongoConfig):
@@ -51,6 +39,7 @@ class MongoEngine:
         return conn[self.cfg.database]
 
     def describe(self) -> dict:
+        """Server version, storage engine and tool versions for environment.json."""
         with client.connect(self.cfg) as conn:
             info = conn.admin.command("buildInfo")
             status = conn.admin.command("serverStatus")
@@ -94,13 +83,13 @@ class MongoEngine:
             self._db(conn).drop_collection(name)
 
     def apply_workload(self, workload: Workload) -> None:
-        items, pays = _by_order(workload.new_items), _by_order(workload.new_payments)
+        items, pays = group_by_order(workload.new_items), group_by_order(workload.new_payments)
         docs = (order_document(o, items.get(o[0], ()), pays.get(o[0], ())) for o in workload.new_orders)
         updates = [UpdateOne({"_id": oid}, {"$set": {"status": status}})
                    for oid, status in workload.status_updates]
         with client.connect(self.cfg) as conn:
             orders = self._db(conn)["orders"]
-            for batch in _batches(docs, LOAD_BATCH_SIZE):
+            for batch in client.batches(docs, LOAD_BATCH_SIZE):
                 orders.insert_many(batch, ordered=False)
             if updates:
                 orders.bulk_write(updates, ordered=False)
@@ -111,7 +100,7 @@ class MongoEngine:
     def delete_orders(self, order_ids: Iterable[str]) -> None:
         with client.connect(self.cfg) as conn:
             orders = self._db(conn)["orders"]
-            for chunk in _batches(order_ids, DELETE_CHUNK):
+            for chunk in client.batches(order_ids, DELETE_CHUNK):
                 orders.delete_many({"_id": {"$in": chunk}})
 
     # ------------------------------------------------------------ PITR

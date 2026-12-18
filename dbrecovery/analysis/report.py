@@ -19,16 +19,21 @@ from dbrecovery.config import PROJECT_ROOT
 from dbrecovery.engines.mongo.server import OPLOG_REPLAY_ROLE
 from dbrecovery.engines.mysql.setup import ADMIN_GLOBAL, BACKUP_GLOBAL, BACKUP_SCHEMA
 
-START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
-ENGINE_NAME = {"mysql": "MySQL", "mongodb": "MongoDB"}
+START, END = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"   # README markers
 TECHNIQUE_NAME = {"T1": "T1 full dump", "T2": "T2 gzip dump", "T3": "T3 PITR", "T4": "T4 single table"}
-RECOVERY_CASES = ["S1-T1", "S1-T2", "S2-T4", "S2-T1", "S3-T1", "S3-T3"]
+RESOURCE_STEPS = ["T1 backup", "T2 backup", "S1-T1 restore", "S3-T3 restore"]   # shown in the CPU/memory chart
+S3_METHODS = (("Full restore (T1)", "full_restore_records_lost"), ("PITR (T3)", "pitr_records_lost"))
 NONE = "_No rows for this part in this run._"
 
 
 # ------------------------------------------------------------------ formatting
+def _missing(value) -> bool:
+    return value is None or (isinstance(value, float) and math.isnan(value))
+
+
 def _num(value, digits: int = 2) -> str:
-    if value is None or (isinstance(value, float) and math.isnan(value)):
+    """Thousands separators and fixed decimals; "–" for a missing value."""
+    if _missing(value):
         return "–"
     if isinstance(value, float) and value.is_integer() and digits == 0:
         return f"{int(value):,}"
@@ -36,13 +41,14 @@ def _num(value, digits: int = 2) -> str:
 
 
 def _pm(mean, sd, digits: int = 2) -> str:
-    if sd is None or (isinstance(sd, float) and math.isnan(sd)):
+    """Mean ± SD as text, or only the mean when there is no SD (a single run)."""
+    if _missing(sd):
         return _num(mean, digits)
     return f"{_num(mean, digits)} ± {_num(sd, digits)}"
 
 
 def _yes(value) -> str:
-    return "–" if value is None or (isinstance(value, float) and math.isnan(value)) else ("Yes" if value else "No")
+    return "–" if _missing(value) else ("Yes" if value else "No")
 
 
 def md_table(headers: list[str], rows: list[list[str]]) -> str:
@@ -54,7 +60,7 @@ def md_table(headers: list[str], rows: list[list[str]]) -> str:
 
 
 def _engine(e: str) -> str:
-    return ENGINE_NAME.get(e, e)
+    return charts.LABEL.get(e, e)
 
 
 # ------------------------------------------------------------------ static table
@@ -73,68 +79,98 @@ def privilege_table() -> pd.DataFrame:
 
 
 # ------------------------------------------------------------------ sections
-def _largest(df: pd.DataFrame, table: pd.DataFrame) -> pd.DataFrame:
+def _largest(table: pd.DataFrame) -> pd.DataFrame:
+    """Only the rows of the largest dataset size in `table`."""
     return table[table["orders"] == table["orders"].max()] if not table.empty else table
 
 
 def _size_name(table: pd.DataFrame) -> str:
-    return charts._size_label(table["orders"].max()) if not table.empty else ""
+    return charts.size_label(table["orders"].max()) if not table.empty else ""
 
 
-def _sections(df: pd.DataFrame, tables: dict[str, pd.DataFrame], figs: dict[str, Path | None]) -> list[str]:
-    def fig(key: str, caption: str) -> str:
-        path = figs.get(key)
-        return f"![{caption}](charts/{path.name})\n\n*{caption}*" if path else ""
+Figures = dict[str, Path | None]   # chart key -> PNG path (None: no data for that chart)
 
-    b, r, p, c, res = (tables[k] for k in ("backup", "recovery", "pitr", "corruption", "resources"))
-    out = ["## 1. Dataset sizes", md_table(
+
+def _figure(figs: Figures, key: str, caption: str) -> str:
+    path = figs.get(key)
+    return f"![{caption}](charts/{path.name})\n\n*{caption}*" if path else ""
+
+
+def _dataset_section(tables: dict[str, pd.DataFrame], _: Figures) -> list[str]:
+    return ["## 1. Dataset sizes", md_table(
         ["Size", "Orders", "Rows in all tables"],
         [[s, _num(o, 0), _num(t, 0)] for s, o, t in tables["datasets"].itertuples(index=False)])]
 
-    out += ["## 2. Backup time and size (T1, T2, T4)", md_table(
+
+def _backup_section(tables: dict[str, pd.DataFrame], figs: Figures) -> list[str]:
+    b = tables["backup"]
+    return ["## 2. Backup time and size (T1, T2, T4)", md_table(
         ["Engine", "Size", "Technique", "Backup time (s)", "Backup size (MB)", "Compression ratio", "n"],
         [[_engine(x.engine), x.size, TECHNIQUE_NAME[x.technique], _pm(x.backup_s_mean, x.backup_s_sd),
           _num(x.backup_mb), _num(x.compression_ratio), x.n] for x in b.itertuples()] if not b.empty else []),
-        fig("backup_time", "Backup time vs dataset size (mean ± SD)"),
-        fig("backup_size", f"Backup size by technique at {_size_name(b)} orders")]
+        _figure(figs, "backup_time", "Backup time vs dataset size (mean ± SD)"),
+        _figure(figs, "backup_size", f"Backup size by technique at {_size_name(b)} orders")]
 
-    out += ["## 3. Recovery after each failure (S1–S3)", md_table(
+
+def _recovery_section(tables: dict[str, pd.DataFrame], figs: Figures) -> list[str]:
+    r = tables["recovery"]
+    return ["## 3. Recovery after each failure (S1–S3)", md_table(
         ["Engine", "Size", "Case", "Restore time (s)", "Records lost", "Stale rows", "Completeness (%)",
          "Integrity OK"],
         [[_engine(x.engine), x.size, x.case, _pm(x.restore_s_mean, x.restore_s_sd), _num(x.records_lost_mean, 0),
           _num(x.records_stale_mean, 0), _num(x.completeness_pct_mean), x.integrity] for x in r.itertuples()]
         if not r.empty else []),
-        fig("restore_time", "Restore time vs dataset size for each failure and technique (mean ± SD)")]
+        _figure(figs, "restore_time", "Restore time vs dataset size for each failure and technique (mean ± SD)")]
 
-    out += ["## 4. Point-in-time recovery vs full restore (S3)", md_table(
+
+def _pitr_section(tables: dict[str, pd.DataFrame], figs: Figures) -> list[str]:
+    p = tables["pitr"]
+    return ["## 4. Point-in-time recovery vs full restore (S3)", md_table(
         ["Engine", "Size", "Full restore (s)", "PITR total (s)", "of which replay (s)", "Log backup (s)",
          "Log backup (MB)", "Lost: full", "Lost: PITR", "Stale: full", "Stale: PITR", "PITR exact"],
         [[_engine(x.engine), x.size, _num(x.full_restore_s), _num(x.pitr_restore_s), _num(x.replay_s),
           _num(x.log_backup_s), _num(x.log_backup_bytes / summary.MB), _num(x.full_restore_records_lost, 0),
           _num(x.pitr_records_lost, 0), _num(x.full_restore_stale, 0), _num(x.pitr_stale, 0), x.pitr_integrity]
          for x in p.itertuples()] if not p.empty else []),
-        fig("records_lost", f"Records lost after the S3 accident at {_size_name(p)} orders")]
+        _figure(figs, "records_lost", f"Records lost after the S3 accident at {_size_name(p)} orders")]
 
-    out += ["## 5. Corrupted backups (S4)", md_table(
+
+def _corruption_section(tables: dict[str, pd.DataFrame], _: Figures) -> list[str]:
+    c = tables["corruption"]
+    return ["## 5. Corrupted backups (S4)", md_table(
         ["Engine", "Size", "Backup", "Damage", "Detected by SHA-256", "Restore tool reported success",
          "Records lost", "Silently changed rows", "Completeness (%)", "Data exact"],
         [[_engine(x.engine), x.size, TECHNIQUE_NAME[x.technique], x.corruption, _yes(x.detected),
           _yes(x.restore_ok), _num(x.records_lost, 0), _num(x.records_stale, 0), _num(x.completeness_pct),
           _yes(x.integrity_ok)] for x in c.itertuples()] if not c.empty else [])]
 
-    big = _largest(df, res)
-    out += [f"## 6. CPU and memory at {_size_name(res)} orders (all sizes in tables/resources.csv)", md_table(
+
+def _resource_section(tables: dict[str, pd.DataFrame], figs: Figures) -> list[str]:
+    res = tables["resources"]
+    big = _largest(res)
+    return [f"## 6. CPU and memory at {_size_name(res)} orders (all sizes in tables/resources.csv)", md_table(
         ["Engine", "Step", "Client CPU (s)", "Server CPU (s)", "Client peak memory (MB)"],
         [[_engine(x.engine), x.step, _num(x.client_cpu_s), _num(x.server_cpu_s), _num(x.peak_rss_mb)]
          for x in big.itertuples()] if not big.empty else []),
-        fig("resources", f"CPU time and peak memory at {_size_name(res)} orders")]
+        _figure(figs, "resources", f"CPU time and peak memory at {_size_name(res)} orders")]
 
-    out += ["## 7. Privileges each step needs", md_table(
+
+def _privilege_section(tables: dict[str, pd.DataFrame], _: Figures) -> list[str]:
+    return ["## 7. Privileges each step needs", md_table(
         ["Engine", "Step", "Account", "Privileges"], tables["privileges"].values.tolist())]
-    return [s for s in out if s]
+
+
+SECTIONS = (_dataset_section, _backup_section, _recovery_section, _pitr_section,
+            _corruption_section, _resource_section, _privilege_section)
+
+
+def _sections(tables: dict[str, pd.DataFrame], figs: Figures) -> list[str]:
+    """The numbered RESULTS.md sections: a heading, a table and, where there is one, its chart."""
+    return [part for section in SECTIONS for part in section(tables, figs) if part]
 
 
 def _header(run_dir: Path, raw: pd.DataFrame, df: pd.DataFrame) -> str:
+    """Title plus machine, server versions, plan and how many rows were used."""
     env_file = run_dir / "environment.json"
     env = json.loads(env_file.read_text()) if env_file.exists() else {}
     machine = env.get("machine", {})
@@ -157,48 +193,57 @@ def _header(run_dir: Path, raw: pd.DataFrame, df: pd.DataFrame) -> str:
     return "\n".join(lines)
 
 
-def build(run_dir: Path) -> Path:
-    run_dir = Path(run_dir)
-    raw = summary.load_results(run_dir / "raw.csv")
-    df = summary.measured(raw)
-    tables = {
+def _summary_tables(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    return {
         "datasets": summary.dataset_table(df), "backup": summary.backup_table(df),
         "recovery": summary.recovery_table(df), "pitr": summary.pitr_table(df),
         "corruption": summary.corruption_table(df), "resources": summary.resource_table(df),
         "privileges": privilege_table(),
     }
+
+
+def _records_lost(pitr: pd.DataFrame) -> pd.DataFrame:
+    """S3 records lost at the largest size, one row per engine and method (for the bar chart)."""
+    if pitr.empty:
+        return pd.DataFrame()
+    top = _largest(pitr)
+    return pd.concat([pd.DataFrame({"engine": top["engine"], "method": method, "lost": top[column]})
+                      for method, column in S3_METHODS])
+
+
+def _charts(tables: dict[str, pd.DataFrame], chart_dir: Path) -> Figures:
+    """Draw every chart; a chart with no data is skipped (None)."""
+    b, p = tables["backup"], tables["pitr"]
+    techniques = list(summary.BACKUP_TECHNIQUES)
+    return {
+        "backup_time": charts.lines_by_size(b, "technique", techniques, "backup_s", "Backup time (s)",
+                                            chart_dir / "backup_time.png", TECHNIQUE_NAME),
+        "backup_size": charts.grouped_bars(_largest(b), "technique", techniques, "backup_mb",
+                                           "Backup size (MB)", f"Backup size at {_size_name(b)} orders",
+                                           chart_dir / "backup_size.png"),
+        "restore_time": charts.lines_by_size(tables["recovery"], "case", list(summary.CASE_ORDER), "restore_s",
+                                             "Restore time (s)", chart_dir / "restore_time.png", charts.CASE_TITLES),
+        "records_lost": charts.grouped_bars(_records_lost(p), "method", [m for m, _ in S3_METHODS], "lost",
+                                            "Records lost", f"S3: records lost at {_size_name(p)} orders",
+                                            chart_dir / "records_lost.png", fmt="{:,.0f}"),
+        "resources": charts.resource_panels(_largest(tables["resources"]), RESOURCE_STEPS,
+                                            chart_dir / "resources.png"),
+    }
+
+
+def build(run_dir: Path) -> Path:
+    """Write tables/*.csv, charts/*.png, results.xlsx and RESULTS.md for one run; return RESULTS.md."""
+    run_dir = Path(run_dir)
+    raw = summary.load_results(run_dir / "raw.csv")
+    df = summary.measured(raw)
+    tables = _summary_tables(df)
     table_dir = run_dir / "tables"
     table_dir.mkdir(exist_ok=True)
     for name, table in tables.items():
         table.to_csv(table_dir / f"{name}.csv", index=False)
-
-    chart_dir = run_dir / "charts"
-    b, p = tables["backup"], tables["pitr"]
-    lost = pd.DataFrame()
-    if not p.empty:
-        top = _largest(df, p)
-        lost = pd.concat([
-            pd.DataFrame({"engine": top["engine"], "method": method, "lost": top[column]})
-            for method, column in (("Full restore (T1)", "full_restore_records_lost"),
-                                   ("PITR (T3)", "pitr_records_lost"))
-        ])
-    figs = {
-        "backup_time": charts.lines_by_size(b, "technique", ["T1", "T2", "T4"], "backup_s", "Backup time (s)",
-                                            chart_dir / "backup_time.png", TECHNIQUE_NAME),
-        "backup_size": charts.grouped_bars(_largest(df, b), "technique", ["T1", "T2", "T4"], "backup_mb",
-                                           "Backup size (MB)", f"Backup size at {_size_name(b)} orders",
-                                           chart_dir / "backup_size.png"),
-        "restore_time": charts.lines_by_size(tables["recovery"], "case", RECOVERY_CASES, "restore_s",
-                                             "Restore time (s)", chart_dir / "restore_time.png", charts.CASE_TITLES),
-        "records_lost": charts.grouped_bars(lost, "method", ["Full restore (T1)", "PITR (T3)"], "lost",
-                                            "Records lost", f"S3: records lost at {_size_name(p)} orders",
-                                            chart_dir / "records_lost.png", fmt="{:,.0f}"),
-        "resources": charts.resource_panels(_largest(df, tables["resources"]),
-                                            ["T1 backup", "T2 backup", "S1-T1 restore", "S3-T3 restore"],
-                                            chart_dir / "resources.png"),
-    }
+    figs = _charts(tables, run_dir / "charts")
     workbook.write_workbook(run_dir / "results.xlsx", tables, df, raw)
-    page = "\n\n".join([_header(run_dir, raw, df), *_sections(df, tables, figs)]) + "\n"
+    page = "\n\n".join([_header(run_dir, raw, df), *_sections(tables, figs)]) + "\n"
     out = run_dir / "RESULTS.md"
     out.write_text(page)
     return out
@@ -206,6 +251,7 @@ def build(run_dir: Path) -> Path:
 
 # ------------------------------------------------------------------ README
 def readme_section(results_md: Path) -> str:
+    """RESULTS.md rewritten for README.md: links made relative to the repo root, headings one level down."""
     rel = results_md.parent.resolve().relative_to(PROJECT_ROOT.resolve()).as_posix()
     body = results_md.read_text().replace("](charts/", f"]({rel}/charts/")
     body = body.replace("`tables/", f"`{rel}/tables/").replace("`charts/`", f"`{rel}/charts/`")
@@ -214,6 +260,7 @@ def readme_section(results_md: Path) -> str:
 
 
 def update_readme(readme: Path, section: str) -> None:
+    """Replace whatever is between the START and END markers with `section`."""
     text = readme.read_text()
     if START not in text or END not in text:
         raise ValueError(f"{readme} has no {START} ... {END} markers")

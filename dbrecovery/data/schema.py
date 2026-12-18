@@ -81,6 +81,5 @@ PAYMENTS = Entity(
 ENTITIES: tuple[Entity, ...] = (CUSTOMERS, SELLERS, PRODUCTS, ORDERS, ORDER_ITEMS, PAYMENTS)
 ENTITY_BY_NAME = {e.name: e for e in ENTITIES}
 
-# Entities that MongoDB embeds inside the `orders` document.
-EMBEDDED_IN_ORDERS = {"order_items": "items", "payments": "payments"}
+# MongoDB keeps order_items and payments inside each `orders` document (see document_model.py).
 MONGO_COLLECTIONS = ("customers", "sellers", "products", "orders")

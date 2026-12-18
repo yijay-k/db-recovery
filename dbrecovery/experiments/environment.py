@@ -13,12 +13,15 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from importlib import metadata
 from pathlib import Path
-from typing import Mapping
+from typing import TYPE_CHECKING, Mapping
 
 import psutil
 
 from dbrecovery import config
 from dbrecovery.util.safety import scrubbed_env
+
+if TYPE_CHECKING:
+    from dbrecovery.experiments.runner import Plan
 
 PACKAGES = ("PyMySQL", "pymongo", "psutil", "dbrecovery")
 SETTINGS = ("DELETE_FRACTION", "POST_BACKUP_WRITES", "POST_BACKUP_UPDATES", "S2_TABLE", "SAMPLE_SEED",
@@ -26,6 +29,7 @@ SETTINGS = ("DELETE_FRACTION", "POST_BACKUP_WRITES", "POST_BACKUP_UPDATES", "S2_
 
 
 def _run(args: list[str]) -> str:
+    """stdout of a short command, or "" if it fails."""
     try:
         out = subprocess.run(args, capture_output=True, text=True, timeout=10, check=True,
                              env=scrubbed_env(), cwd=config.PROJECT_ROOT)
@@ -42,6 +46,7 @@ def _package(name: str) -> str:
 
 
 def machine() -> dict:
+    """CPU, cores, RAM and OS of this computer."""
     return {
         "cpu": _run(["/usr/sbin/sysctl", "-n", "machdep.cpu.brand_string"]) or platform.processor(),
         "cpu_cores": psutil.cpu_count(logical=False),
@@ -52,7 +57,8 @@ def machine() -> dict:
     }
 
 
-def collect(plan, engines: Mapping[str, dict]) -> dict:
+def collect(plan: Plan, engines: Mapping[str, dict]) -> dict:
+    """Everything environment.json records; `engines` holds each Engine.describe()."""
     commit = _run(["git", "rev-parse", "HEAD"])
     return {
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),

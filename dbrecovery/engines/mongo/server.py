@@ -1,4 +1,4 @@
-"""Manage the project-local MongoDB replica set (replaces the old shell scripts).
+"""Manage the project-local MongoDB replica set (`make mongo-start/stop/status`).
 
   start  - create keyfile (0400, no readable window), launch mongod with auth,
            initiate the replica set, create users. Idempotent.
@@ -38,6 +38,7 @@ from dbrecovery.util.safety import scrubbed_env
 log = logging.getLogger(__name__)
 OPLOG_REPLAY_ROLE = "benchOplogReplay"
 PRIMARY_WAIT_SECONDS = 30
+SHUTDOWN_WAIT_SECONDS = 30
 KEYFILE_BYTES = 756
 CODE_UNAUTHORIZED, CODE_NOT_YET_INITIALIZED, CODE_USER_EXISTS = 13, 94, 51003
 
@@ -84,6 +85,7 @@ def ensure_keyfile(path: Path) -> Path:
 
 
 def _launch(cfg: MongoConfig, paths: Paths) -> None:
+    """Start mongod in the background (--fork) with auth and the replica-set keyfile."""
     paths.data.mkdir(parents=True, exist_ok=True)
     paths.logs.mkdir(parents=True, exist_ok=True)
     ensure_keyfile(paths.keyfile)
@@ -152,6 +154,7 @@ def _ensure_root_user(cfg: MongoConfig) -> None:
 
 
 def _upsert_user(db, name: str, password: str, roles: list) -> None:
+    """Create the user, or reset its password and roles if it already exists."""
     if db.command("usersInfo", name)["users"]:
         db.command("updateUser", name, pwd=password, roles=roles)
     else:
@@ -159,6 +162,7 @@ def _upsert_user(db, name: str, password: str, roles: list) -> None:
 
 
 def user_roles(cfg: MongoConfig) -> dict[str, list]:
+    """Roles of each bench account (see the table in the module docstring)."""
     bench_dbs = sorted({cfg.database, TEST_DATABASE})
     data_roles = [{"role": r, "db": d} for d in bench_dbs for r in ("readWrite", "dbAdmin")]
     return {
@@ -186,6 +190,7 @@ def _ensure_bench_users(cfg: MongoConfig) -> None:
 
 # ------------------------------------------------------------------ commands
 def start(cfg: MongoConfig, paths: Paths | None = None) -> None:
+    """Start (or adopt an already running) project mongod and make sure accounts exist."""
     paths = paths or Paths.default()
     if _port_open(cfg.host, cfg.port):
         log.info("Port %s already open - checking it is this project's mongod", cfg.port)
@@ -209,15 +214,16 @@ def stop(cfg: MongoConfig, paths: Paths | None = None) -> bool:
             client.admin.command("shutdown", timeoutSecs=10)
         except (AutoReconnect, ConnectionFailure):
             pass                               # expected: the server closes the socket
-    deadline = time.monotonic() + 30
+    deadline = time.monotonic() + SHUTDOWN_WAIT_SECONDS
     while _port_open(cfg.host, cfg.port) and time.monotonic() < deadline:
         time.sleep(0.5)
     if _port_open(cfg.host, cfg.port):
-        raise MongoServerError("mongod did not shut down within 30s")
+        raise MongoServerError(f"mongod did not shut down within {SHUTDOWN_WAIT_SECONDS}s")
     return True
 
 
 def status(cfg: MongoConfig) -> dict:
+    """Is the server up, and is it the writable primary of its replica set?"""
     if not _port_open(cfg.host, cfg.port):
         return {"running": False}
     with _no_auth(cfg) as client:

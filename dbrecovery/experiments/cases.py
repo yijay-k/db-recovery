@@ -34,12 +34,16 @@ class CaseResult:
     clean: bool               # database equals the baseline afterwards
 
 
+# (engine, labels, baseline snapshot, S3 workload, empty work folder) -> result rows
+CaseRun = Callable[[Engine, CaseContext, Snapshot, Workload, Path], CaseResult]
+
+
 @dataclass(frozen=True)
 class Case:
     scenario: str
     technique: str            # technique of the first row; also the resume key
     corruption: str
-    run: Callable[[Engine, CaseContext, Snapshot, Workload, Path], CaseResult]
+    run: CaseRun
     extra_techniques: tuple[str, ...] = ()   # further rows the case writes (S3 also writes T3)
 
     @property
@@ -47,7 +51,8 @@ class Case:
         return (self.technique, *self.extra_techniques)
 
 
-def full_loss(technique: str):
+def full_loss(technique: str) -> CaseRun:
+    """S1: back up, drop the whole database, restore."""
     def run(engine: Engine, ctx: CaseContext, baseline: Snapshot, _: Workload, work: Path) -> CaseResult:
         artifact = engine.backup(technique, work)
         engine.drop_database()
@@ -58,7 +63,8 @@ def full_loss(technique: str):
     return run
 
 
-def table_loss(technique: str):
+def table_loss(technique: str) -> CaseRun:
+    """S2: back up, drop the S2_TABLE table/collection, restore."""
     def run(engine: Engine, ctx: CaseContext, baseline: Snapshot, _: Workload, work: Path) -> CaseResult:
         artifact = engine.backup(technique, work)
         engine.drop_table(S2_TABLE)
@@ -70,6 +76,7 @@ def table_loss(technique: str):
 
 
 def bad_delete(engine: Engine, ctx: CaseContext, _: Snapshot, workload: Workload, work: Path) -> CaseResult:
+    """S3: full backup, new writes, accidental delete; then full restore (T1) and PITR (T3)."""
     artifact = engine.backup("T1", work)
     engine.apply_workload(workload)
     expected = engine.snapshot()                 # the state the business wants back
@@ -88,7 +95,8 @@ def bad_delete(engine: Engine, ctx: CaseContext, _: Snapshot, workload: Workload
     return CaseResult(rows, clean=False)
 
 
-def corrupted_backup(technique: str, mode: str):
+def corrupted_backup(technique: str, mode: str) -> CaseRun:
+    """S4: back up, damage the backup, check the manifest, drop the database, restore anyway."""
     def run(engine: Engine, ctx: CaseContext, baseline: Snapshot, _: Workload, work: Path) -> CaseResult:
         artifact = engine.backup(technique, work)
         write_manifest(artifact.path)

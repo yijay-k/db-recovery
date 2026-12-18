@@ -10,7 +10,8 @@ before the next case, so every case starts from identical data.
 A failing case is recorded as an error row and the run continues; safety
 violations (replay touching another database, unsafe paths, bad config) stop
 the run, and so do repeated failures in a row (usually a server that went down).
-A failed reload (server briefly unavailable) is recorded as an error row and retried before the next case.
+A failed reload (server briefly unavailable) is recorded as an error row and
+retried before the next case.
 """
 from __future__ import annotations
 
@@ -95,6 +96,7 @@ class _Database:
 
 
 def _error_result(ctx: CaseContext, case: Case, exc: Exception, what: str) -> tuple[CaseResult, bool]:
+    """Log the failure and turn it into one error row per technique of the case."""
     log.exception("%s %s %s rep %s: %s", ctx.engine, case.scenario, case.technique, ctx.rep, what)
     message = f"{what}: {type(exc).__name__}: {exc}"[:500]
     rows = tuple(make_row(ctx, case.scenario, t, corruption=case.corruption, error=message)
@@ -104,6 +106,7 @@ def _error_result(ctx: CaseContext, case: Case, exc: Exception, what: str) -> tu
 
 def _run_case(engine: Engine, case: Case, ctx: CaseContext, db: _Database,
               workload: Workload, work_root: Path) -> tuple[CaseResult, bool]:
+    """Run one case in a fresh work folder. Returns (result, failed)."""
     try:
         db.ensure_baseline()
     except SAFETY_ERRORS:
@@ -125,6 +128,7 @@ def _run_case(engine: Engine, case: Case, ctx: CaseContext, db: _Database,
 def _run_engine(plan: Plan, engine: Engine, size: str, tables: Tables, baseline: Snapshot,
                 workload: Workload, writer: ResultWriter, work_root: Path,
                 done: set[tuple[str, ...]]) -> RunSummary:
+    """Every case of the plan for one engine and size, skipping those already in `done`."""
     db = _Database(engine, size, tables, baseline)
     counts = tables.counts()
     summary, streak = RunSummary(), 0
@@ -158,6 +162,7 @@ def run_experiment(
     writer: ResultWriter,
     work_root: Path,
 ) -> RunSummary:
+    """Run the whole plan, size by size; every engine gets the same dataset and workload."""
     unknown = set(plan.engines) - set(engines)
     if unknown:
         raise ValueError(f"Unknown engine(s) {sorted(unknown)}; choose from {sorted(engines)}")

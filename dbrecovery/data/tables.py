@@ -3,11 +3,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Mapping
+from typing import Iterable, Mapping
 
 from dbrecovery.data.schema import ENTITIES
 
-Row = tuple
+Row = tuple   # one record, values in the entity's canonical column order
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,14 @@ class Tables:
 
     def total_rows(self) -> int:
         return sum(self.counts().values())
+
+
+def group_by_order(rows: Iterable[Row]) -> dict[str, list[Row]]:
+    """Group child rows (order items, payments) by their order id, the first column."""
+    grouped: dict[str, list[Row]] = {}
+    for row in rows:
+        grouped.setdefault(row[0], []).append(row)
+    return grouped
 
 
 def referential_errors(tables: Tables) -> list[str]:

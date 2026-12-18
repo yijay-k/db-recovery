@@ -29,6 +29,7 @@ GZIP_LEVEL = "-6"  # same default level as mongodump --gzip (Go compress/gzip de
 
 
 def dump_args(cfg: MySQLConfig, defaults: Path, *, table: str | None = None) -> list[str]:
+    """mysqldump command for the whole database, or for one `table`."""
     args = [
         cfg.tool("mysqldump"),
         f"--defaults-extra-file={defaults}",   # must be the first option

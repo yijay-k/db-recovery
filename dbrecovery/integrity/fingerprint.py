@@ -36,6 +36,7 @@ SUMMARY_KEYS = ("expected_rows", "recovered_rows", "records_lost", "records_stal
 
 
 def canonical_value(value) -> str:
+    """Type-tagged text form of one value, identical for both databases' drivers."""
     if value is None:
         return NULL_TOKEN
     if isinstance(value, bool):
@@ -58,6 +59,7 @@ def canonical_line(row: Row) -> str:
 
 
 def _h(text: str, size: int) -> int:
+    """BLAKE2b hash of `text` as an integer of `size` bytes."""
     return int.from_bytes(blake2b(text.encode("utf-8"), digest_size=size).digest(), "big")
 
 
@@ -137,14 +139,8 @@ class IntegrityReport:
     integrity_ok: bool
 
     def as_dict(self) -> dict:
-        flat = {
-            "expected_rows": self.expected_rows,
-            "recovered_rows": self.recovered_rows,
-            "records_lost": self.records_lost,
-            "records_stale": self.records_stale,
-            "completeness_pct": self.completeness_pct,
-            "integrity_ok": self.integrity_ok,
-        }
+        """Flat summary plus <table>_missing/_extra/_changed, as used by the result CSV."""
+        flat = {k: getattr(self, k) for k in SUMMARY_KEYS}
         for name, diff in self.tables.items():
             flat[f"{name}_missing"] = diff.missing
             flat[f"{name}_extra"] = diff.extra
@@ -152,6 +148,7 @@ class IntegrityReport:
         return flat
 
     def to_json(self) -> dict:
+        """Summary plus the full per-table diffs, nested."""
         summary = {k: getattr(self, k) for k in SUMMARY_KEYS}
         return {**summary, "tables": {k: asdict(v) for k, v in self.tables.items()}}
 
@@ -161,6 +158,7 @@ def _empty(name: str) -> TableFingerprint:
 
 
 def compare(expected: Snapshot, actual: Snapshot) -> IntegrityReport:
+    """What `actual` lacks, adds or changed compared with `expected`; missing tables count as empty."""
     diffs = {}
     for entity in ENTITIES:
         exp = expected.get(entity.name, _empty(entity.name))

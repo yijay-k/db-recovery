@@ -6,6 +6,7 @@
   mysql setup          create least-privilege accounts (needs MYSQL_ROOT_PASSWORD once)
   data summary         load Olist and print row counts for every experiment size
   experiment run       run the backup/recovery matrix and write results/<run>/raw.csv
+  experiment merge     join per-engine runs into one run folder
   analyse              tables, charts and RESULTS.md for a run (--readme: update README)
 """
 from __future__ import annotations
@@ -22,6 +23,7 @@ from dbrecovery.config import (
     DATA_RAW_DIR,
     DATASET_SIZES,
     GZIP_BIN,
+    PROJECT_ROOT,
     ConfigError,
     load_mongo_config,
     load_mysql_config,
@@ -29,7 +31,10 @@ from dbrecovery.config import (
 
 log = logging.getLogger("dbrecovery")
 
+# The database engine modules are imported inside the commands that use them.
 
+
+# ------------------------------------------------------------------ doctor
 @dataclass(frozen=True)
 class Check:
     name: str
@@ -45,6 +50,7 @@ def _try(name: str, fn: Callable[[], str]) -> Check:
 
 
 def _tools() -> str:
+    """Every external tool the experiment runs is installed."""
     mysql, mongo = load_mysql_config(), load_mongo_config()
     needed = [mysql.tool(t) for t in ("mysql", "mysqldump", "mysqlbinlog")]
     needed += [mongo.tool(t) for t in ("mongod", "mongodump", "mongorestore")] + [GZIP_BIN]
@@ -55,6 +61,7 @@ def _tools() -> str:
 
 
 def _mongo() -> str:
+    """The project's MongoDB is up and primary."""
     from dbrecovery.engines.mongo import client, server
 
     cfg = load_mongo_config()
@@ -67,6 +74,7 @@ def _mongo() -> str:
 
 
 def _mysql() -> str:
+    """The bench accounts can log in and binary logging works."""
     from dbrecovery.engines.mysql import client
 
     cfg = load_mysql_config()
@@ -80,6 +88,7 @@ def _mysql() -> str:
 
 
 def _dataset() -> str:
+    """The Olist CSVs are in data/raw."""
     from dbrecovery.data.olist import OLIST_SOURCES
 
     missing = [f for f in OLIST_SOURCES if not (DATA_RAW_DIR / f).exists()]
@@ -101,8 +110,8 @@ def cmd_doctor(_: argparse.Namespace) -> int:
     return 0 if all(c.ok for c in checks) else 1
 
 
+# ------------------------------------------------------------------ other commands
 def cmd_env(_: argparse.Namespace) -> int:
-    from dbrecovery.config import PROJECT_ROOT
     from dbrecovery.envfile import ensure_env
 
     changed = ensure_env(PROJECT_ROOT / ".env.example", PROJECT_ROOT / ".env")
@@ -146,7 +155,11 @@ def cmd_data(_: argparse.Namespace) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ entry point
 def build_parser() -> argparse.ArgumentParser:
+    from dbrecovery.analysis.report import add_parser as add_analyse_parser
+    from dbrecovery.experiments.command import add_parser as add_experiment_parser
+
     parser = argparse.ArgumentParser(prog="dbrecovery", description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-v", "--verbose", action="store_true")
@@ -162,11 +175,7 @@ def build_parser() -> argparse.ArgumentParser:
     data = sub.add_parser("data", help="dataset utilities")
     data.add_argument("action", choices=("summary",))
     data.set_defaults(fn=cmd_data)
-    from dbrecovery.experiments.command import add_parser as add_experiment_parser
-
     add_experiment_parser(sub)
-    from dbrecovery.analysis.report import add_parser as add_analyse_parser
-
     add_analyse_parser(sub)
     return parser
 

@@ -15,7 +15,7 @@ import pymysql
 from pymysql.cursors import SSCursor
 
 from dbrecovery.config import LOAD_BATCH_SIZE, Credentials, MySQLConfig
-from dbrecovery.data.schema import ENTITIES
+from dbrecovery.data.schema import ENTITIES, Entity
 from dbrecovery.data.tables import Tables
 from dbrecovery.integrity.fingerprint import Fingerprinter, TableFingerprint
 
@@ -25,6 +25,7 @@ SCHEMA_FILE = Path(__file__).with_name("schema.sql")
 
 def connect(cfg: MySQLConfig, creds: Credentials | None = None, database: str | None = None,
             log_bin: bool = True) -> pymysql.connections.Connection:
+    """Open a connection (bench_admin by default). `log_bin=False` keeps its writes out of the binlog."""
     conn = pymysql.connect(
         host=cfg.host, port=cfg.port,
         user=(creds or cfg.admin).user, password=(creds or cfg.admin).password,
@@ -37,6 +38,7 @@ def connect(cfg: MySQLConfig, creds: Credentials | None = None, database: str | 
 
 
 def schema_statements() -> list[str]:
+    """The CREATE TABLE statements in schema.sql, without comments."""
     text = "\n".join(
         line for line in SCHEMA_FILE.read_text().splitlines() if not line.strip().startswith("--")
     )
@@ -44,6 +46,7 @@ def schema_statements() -> list[str]:
 
 
 def recreate_database(cfg: MySQLConfig) -> None:
+    """Drop the benchmark database and create it again with empty tables."""
     conn = connect(cfg, log_bin=False)
     try:
         with conn.cursor() as cur:
@@ -57,7 +60,8 @@ def recreate_database(cfg: MySQLConfig) -> None:
         conn.close()
 
 
-def insert_sql(entity) -> str:
+def insert_sql(entity: Entity) -> str:
+    """Parameterised INSERT for all of an entity's columns."""
     cols = ", ".join(f"`{c}`" for c in entity.columns)
     marks = ", ".join(["%s"] * len(entity.columns))
     return f"INSERT INTO `{entity.name}` ({cols}) VALUES ({marks})"
@@ -86,6 +90,7 @@ def load_tables(cfg: MySQLConfig, tables: Tables, batch_size: int = LOAD_BATCH_S
 
 
 def existing_tables(cfg: MySQLConfig) -> set[str]:
+    """Names of the tables that currently exist in the benchmark database."""
     conn = connect(cfg)
     try:
         with conn.cursor() as cur:
@@ -122,6 +127,7 @@ def snapshot(cfg: MySQLConfig) -> dict[str, TableFingerprint]:
 
 
 def table_counts(cfg: MySQLConfig) -> dict[str, int]:
+    """Row count per table (0 for a missing one)."""
     present = existing_tables(cfg)
     out = {e.name: 0 for e in ENTITIES}
     if not present:
@@ -168,6 +174,7 @@ def binlog_position(cfg: MySQLConfig) -> tuple[str, int]:
 
 
 def binlog_files(cfg: MySQLConfig) -> list[str]:
+    """Binary log file names the server still has, oldest first."""
     return [r[0] for r in _backup_query(cfg, "SHOW BINARY LOGS")]
 
 

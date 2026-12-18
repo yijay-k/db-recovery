@@ -53,6 +53,7 @@ def _backup_client(cfg: MongoConfig) -> MongoClient:
 
 
 def latest_oplog_ts(cfg: MongoConfig) -> Timestamp:
+    """Timestamp of the newest oplog entry (any database)."""
     with _backup_client(cfg) as client:
         entry = client.local["oplog.rs"].find_one({}, sort=[("$natural", DESCENDING)])
         if entry is None:

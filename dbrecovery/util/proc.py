@@ -102,6 +102,8 @@ def tool_version(executable: str) -> str:
 
 # ------------------------------------------------------------- client memory
 class _RssSampler(threading.Thread):
+    """Background thread that tracks the peak combined RSS of the pipeline's processes."""
+
     def __init__(self, pids: Sequence[int]):
         super().__init__(daemon=True)
         self._pids = list(pids)
@@ -134,7 +136,7 @@ def _children_cpu() -> float:
     return usage.ru_utime + usage.ru_stime
 
 
-def _read_tail(fh) -> str:
+def _read_tail(fh: IO[bytes]) -> str:
     fh.seek(0)
     return fh.read().decode("utf-8", "replace")[-STDERR_TAIL_CHARS:]
 
@@ -233,6 +235,7 @@ def run_pipeline(
 
 
 def path_size_bytes(path: Path) -> int:
+    """Size of a backup file, or the total of every file in a backup directory."""
     path = Path(path)
     if path.is_file():
         return path.stat().st_size

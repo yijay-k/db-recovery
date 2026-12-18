@@ -24,6 +24,7 @@ MB = 1_000_000
 
 
 def load_results(path: Path) -> pd.DataFrame:
+    """raw.csv with numbers as numbers and "True"/"False" as booleans (empty -> NaN)."""
     df = pd.read_csv(path, dtype=str, keep_default_na=False)
     for col in NUMERIC:
         df[col] = pd.to_numeric(df[col], errors="coerce")
@@ -38,11 +39,13 @@ def measured(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _sorted(df: pd.DataFrame, *keys: str) -> pd.DataFrame:
+    """Smallest dataset first, MySQL before MongoDB, then by `keys`."""
     return df.sort_values(["orders", "engine", *keys], ascending=[True, False, *[True] * len(keys)],
                           ignore_index=True)
 
 
 def _stats(groups, column: str, name: str) -> pd.DataFrame:
+    """<name>_mean and <name>_sd (sample SD) of `column` per group."""
     g = groups[column]
     return pd.DataFrame({f"{name}_mean": g.mean(), f"{name}_sd": g.std(ddof=1)})
 
@@ -52,8 +55,21 @@ def dataset_table(df: pd.DataFrame) -> pd.DataFrame:
     return sizes.sort_values("orders", ignore_index=True)
 
 
+def _backup_rows(df: pd.DataFrame) -> pd.DataFrame:
+    """Rows whose backup was a T1/T2/T4 dump (S4 corruption rows are left out)."""
+    return df[df["scenario"].isin(RECOVERY_SCENARIOS) & df["technique"].isin(BACKUP_TECHNIQUES)]
+
+
+def _resource_means(groups, prefix: str) -> pd.DataFrame:
+    """Mean client CPU, server CPU and peak memory of the `prefix` ("backup"/"restore") step."""
+    return pd.concat([groups[f"{prefix}_client_cpu_s"].mean().rename("client_cpu_s"),
+                      groups[f"{prefix}_server_cpu_s"].mean().rename("server_cpu_s"),
+                      groups[f"{prefix}_peak_rss_mb"].mean().rename("peak_rss_mb")], axis=1)
+
+
 def backup_table(df: pd.DataFrame) -> pd.DataFrame:
-    rows = df[df["scenario"].isin(RECOVERY_SCENARIOS) & df["technique"].isin(BACKUP_TECHNIQUES)]
+    """Backup time (mean, SD), size and compression ratio per engine, size and technique."""
+    rows = _backup_rows(df)
     if rows.empty:
         return pd.DataFrame()
     keys = ["engine", "size", "orders", "technique"]
@@ -62,9 +78,7 @@ def backup_table(df: pd.DataFrame) -> pd.DataFrame:
         g.size().rename("n"),
         _stats(g, "backup_seconds", "backup_s"),
         (g["backup_bytes"].mean() / MB).rename("backup_mb"),
-        g["backup_client_cpu_s"].mean().rename("client_cpu_s"),
-        g["backup_server_cpu_s"].mean().rename("server_cpu_s"),
-        g["backup_peak_rss_mb"].mean().rename("peak_rss_mb"),
+        _resource_means(g, "backup"),
     ], axis=1).reset_index()
     full = out[out["technique"] == "T1"].set_index(["engine", "size"])["backup_mb"]
     out["compression_ratio"] = [
@@ -81,6 +95,7 @@ def _recovery_rows(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def recovery_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Restore time (mean, SD), records lost/stale, completeness and integrity per failure case."""
     rows = _recovery_rows(df)
     if rows.empty:
         return pd.DataFrame()
@@ -124,6 +139,7 @@ def pitr_table(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def corruption_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Scenario S4, one row per attempt (it runs once, so there is nothing to average)."""
     s4 = df[df["scenario"] == "S4"]
     cols = ["engine", "size", "orders", "technique", "corruption", "corruption_detected", "restore_ok",
             "records_lost", "records_stale", "completeness_pct", "integrity_ok"]
@@ -135,20 +151,14 @@ def resource_table(df: pd.DataFrame) -> pd.DataFrame:
     """Client CPU, server CPU and client peak memory per backup and per recovery step."""
     keys = ["engine", "size", "orders"]
     parts = []
-    backups = df[df["scenario"].isin(RECOVERY_SCENARIOS) & df["technique"].isin(BACKUP_TECHNIQUES)]
+    backups = _backup_rows(df)
     if not backups.empty:
-        g = backups.groupby(keys + ["technique"])
-        b = pd.concat([g["backup_client_cpu_s"].mean().rename("client_cpu_s"),
-                       g["backup_server_cpu_s"].mean().rename("server_cpu_s"),
-                       g["backup_peak_rss_mb"].mean().rename("peak_rss_mb")], axis=1).reset_index()
+        b = _resource_means(backups.groupby(keys + ["technique"]), "backup").reset_index()
         b["step"] = b.pop("technique") + " backup"
         parts.append(b)
     restores = _recovery_rows(df)
     if not restores.empty:
-        g = restores.groupby(keys + ["case"])
-        r = pd.concat([g["restore_client_cpu_s"].mean().rename("client_cpu_s"),
-                       g["restore_server_cpu_s"].mean().rename("server_cpu_s"),
-                       g["restore_peak_rss_mb"].mean().rename("peak_rss_mb")], axis=1).reset_index()
+        r = _resource_means(restores.groupby(keys + ["case"]), "restore").reset_index()
         r["step"] = r.pop("case") + " restore"
         parts.append(r)
     if not parts:

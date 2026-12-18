@@ -16,10 +16,12 @@ class UnsafePathError(RuntimeError):
 
 
 def allowed_roots() -> tuple[Path, ...]:
+    """The only places files may be deleted or corrupted: backups/ and the system temp folder."""
     return (BACKUP_DIR.resolve(), Path(tempfile.gettempdir()).resolve())
 
 
 def ensure_inside_allowed(path: Path) -> Path:
+    """Resolved `path` if it is strictly inside an allowed root, else UnsafePathError."""
     resolved = Path(path).resolve()
     for root in allowed_roots():
         if resolved != root and resolved.is_relative_to(root):

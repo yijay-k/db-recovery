@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 from itertools import islice
-from typing import Iterator
+from typing import Iterable, Iterator
 
 from pymongo import ASCENDING, MongoClient
 
@@ -16,6 +16,7 @@ from dbrecovery.integrity.fingerprint import Fingerprinter, TableFingerprint
 log = logging.getLogger(__name__)
 READ_BATCH = 10_000
 
+# Secondary indexes, the MongoDB counterparts of the KEYs in engines/mysql/schema.sql.
 INDEXES = {
     "orders": [("customer_id", ASCENDING), ("purchase_ts", ASCENDING), ("items.product_id", ASCENDING)],
 }
@@ -36,8 +37,10 @@ def recreate_database(cfg: MongoConfig) -> None:
                 db[coll].create_index([key])
 
 
-def _batches(docs: Iterator[dict], size: int) -> Iterator[list[dict]]:
-    while batch := list(islice(docs, size)):
+def batches(items: Iterable, size: int) -> Iterator[list]:
+    """Consume `items` lazily in lists of at most `size`."""
+    it = iter(items)
+    while batch := list(islice(it, size)):
         yield batch
 
 
@@ -48,7 +51,7 @@ def load_tables(cfg: MongoConfig, tables: Tables, batch_size: int = LOAD_BATCH_S
         db = client[cfg.database]
         for name in MONGO_COLLECTIONS:
             inserted = 0
-            for batch in _batches(iter_documents(tables, name), batch_size):
+            for batch in batches(iter_documents(tables, name), batch_size):
                 inserted += len(db[name].insert_many(batch, ordered=False).inserted_ids)
             counts[name] = inserted
     log.info("MongoDB loaded %s", counts)
@@ -79,6 +82,7 @@ def snapshot(cfg: MongoConfig) -> dict[str, TableFingerprint]:
 
 
 def collection_counts(cfg: MongoConfig) -> dict[str, int]:
+    """Document count per collection (0 for a missing one)."""
     with connect(cfg) as client:
         db = client[cfg.database]
         existing = set(db.list_collection_names())
@@ -92,5 +96,6 @@ def db_hash(cfg: MongoConfig) -> dict[str, str]:
 
 
 def server_pid(cfg: MongoConfig) -> int:
+    """mongod's pid, used to measure server CPU."""
     with connect(cfg) as client:
         return int(client.admin.command("serverStatus")["pid"])

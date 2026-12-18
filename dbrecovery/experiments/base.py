@@ -10,8 +10,6 @@ from dbrecovery.experiments.workload import Workload
 from dbrecovery.integrity.fingerprint import Snapshot
 from dbrecovery.util.proc import Measurement
 
-TECHNIQUES = ("T1", "T2", "T3", "T4")
-
 
 @dataclass(frozen=True)
 class Artifact:

@@ -53,6 +53,7 @@ def restore(
 
 
 def binlog_range(all_files: list[str], start_file: str, stop_file: str) -> list[str]:
+    """The binlog files from `start_file` to `stop_file`, inclusive, in server order."""
     try:
         first, last = all_files.index(start_file), all_files.index(stop_file)
     except ValueError as exc:

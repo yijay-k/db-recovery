@@ -36,10 +36,12 @@ class SetupError(RuntimeError):
 
 
 def grant_scope(database: str) -> str:
+    """GRANT target for every table of `database`, with `_` escaped (see above)."""
     return "`" + database.replace("_", "\\_") + "`.*"
 
 
 def check_server(cur) -> dict:
+    """Server version and binlog settings; SetupError if PITR cannot work."""
     cur.execute("SELECT @@version, @@log_bin, @@binlog_format, @@binlog_row_image, "
                 "@@gtid_mode, @@binlog_expire_logs_seconds")
     version, log_bin, fmt, row_image, gtid, expire = cur.fetchone()
@@ -54,6 +56,7 @@ def check_server(cur) -> dict:
 
 
 def _reset_user(cur, creds: Credentials) -> None:
+    """Create the account if needed, set its password and remove every privilege."""
     for host in HOSTS:
         cur.execute("CREATE USER IF NOT EXISTS %s@%s IDENTIFIED BY %s", (creds.user, host, creds.password))
         cur.execute("ALTER USER %s@%s IDENTIFIED BY %s", (creds.user, host, creds.password))
@@ -65,28 +68,30 @@ def _grant(cur, privileges: str, scope: str, user: str) -> None:
         cur.execute(f"GRANT {privileges} ON {scope} TO %s@%s", (user, host))
 
 
+def _check_account(cfg: MySQLConfig, creds: Credentials, statements: list[str]) -> None:
+    """Log in as `creds` and run each statement; SetupError names the first one refused."""
+    conn = pymysql.connect(host=cfg.host, port=cfg.port, user=creds.user,
+                           password=creds.password, connect_timeout=10)
+    try:
+        with conn.cursor() as cur:
+            for stmt in statements:
+                try:
+                    cur.execute(stmt)
+                    cur.fetchall()
+                except pymysql.MySQLError as exc:
+                    raise SetupError(f"{creds.user} cannot run '{stmt}': {exc}") from exc
+    finally:
+        conn.close()
+
+
 def _verify_accounts(cfg: MySQLConfig) -> None:
     """Log in as each account and run the statements the experiment needs."""
-    checks = {
-        cfg.admin: ["SET SESSION sql_log_bin = 0", "SET SESSION pseudo_thread_id = 1"],
-        cfg.backup: ["SHOW BINARY LOG STATUS", "SHOW BINARY LOGS"],
-    }
-    for creds, statements in checks.items():
-        conn = pymysql.connect(host=cfg.host, port=cfg.port, user=creds.user,
-                               password=creds.password, connect_timeout=10)
-        try:
-            with conn.cursor() as cur:
-                for stmt in statements:
-                    try:
-                        cur.execute(stmt)
-                        cur.fetchall()
-                    except pymysql.MySQLError as exc:
-                        raise SetupError(f"{creds.user} cannot run '{stmt}': {exc}") from exc
-        finally:
-            conn.close()
+    _check_account(cfg, cfg.admin, ["SET SESSION sql_log_bin = 0", "SET SESSION pseudo_thread_id = 1"])
+    _check_account(cfg, cfg.backup, ["SHOW BINARY LOG STATUS", "SHOW BINARY LOGS"])
 
 
 def run_setup(cfg: MySQLConfig) -> dict:
+    """Create/refresh both bench accounts as root, verify them, return the server settings."""
     if cfg.root is None:
         raise ConfigError("Set MYSQL_ROOT_PASSWORD in .env (used only for this setup)")
     conn = pymysql.connect(host=cfg.host, port=cfg.port, user=cfg.root.user,

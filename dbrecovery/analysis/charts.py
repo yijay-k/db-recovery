@@ -44,11 +44,13 @@ plt.rcParams.update({
 })
 
 
-def _size_label(orders: float) -> str:
+def size_label(orders: float) -> str:
+    """10000 -> "10k"."""
     return f"{orders / 1000:.0f}k" if orders >= 1000 else f"{orders:.0f}"
 
 
 def _engines(df: pd.DataFrame) -> list[str]:
+    """Engines present in `df`, MySQL first."""
     return [e for e in ENGINES if e in set(df["engine"])]
 
 
@@ -59,6 +61,11 @@ def _legend(fig, engines: list[str], bars: bool = False) -> None:
         for e in engines
     ]
     fig.legend(handles=handles, loc="upper center", ncol=len(handles), frameon=False, bbox_to_anchor=(0.5, 1.0))
+
+
+def _bar_positions(n_categories: int, engine_index: int, n_engines: int, bar: float) -> list[float]:
+    """x of one engine's bars, so the engines sit side by side around each category tick."""
+    return [k + (engine_index - (n_engines - 1) / 2) * bar for k in range(n_categories)]
 
 
 def _save(fig, path: Path) -> Path:
@@ -72,7 +79,7 @@ def _size_axis(ax, orders: list[float]) -> None:
     ax.set_xscale("log")
     ax.xaxis.set_major_locator(FixedLocator(orders))
     ax.xaxis.set_minor_locator(NullLocator())
-    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: _size_label(v)))
+    ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: size_label(v)))
     ax.set_xlabel("Orders in dataset (log scale)")
 
 
@@ -115,7 +122,7 @@ def grouped_bars(table: pd.DataFrame, category: str, categories: list[str], valu
     bar = 0.8 / max(len(engines), 1)
     for i, engine in enumerate(engines):
         sub = table[table["engine"] == engine].set_index(category)
-        xs = [k + (i - (len(engines) - 1) / 2) * bar for k in range(len(categories))]
+        xs = _bar_positions(len(categories), i, len(engines), bar)
         vals = [float(sub[value].get(c, float("nan"))) for c in categories]
         bars = ax.bar(xs, vals, width=bar * 0.9, color=COLOR[engine], label=LABEL[engine])
         ax.bar_label(bars, labels=["" if pd.isna(v) else fmt.format(v) for v in vals],
@@ -143,7 +150,7 @@ def resource_panels(table: pd.DataFrame, steps: list[str], path: Path) -> Path |
     for ax, (col, label) in zip(axes, metrics, strict=True):
         for i, engine in enumerate(engines):
             sub = table[table["engine"] == engine].set_index("step")
-            xs = [k + (i - (len(engines) - 1) / 2) * bar for k in range(len(steps))]
+            xs = _bar_positions(len(steps), i, len(engines), bar)
             ax.bar(xs, [float(sub[col].get(s, float("nan"))) for s in steps], width=bar * 0.9,
                    color=COLOR[engine], label=LABEL[engine])
         ax.set_xticks(range(len(steps)), steps, rotation=30, ha="right")

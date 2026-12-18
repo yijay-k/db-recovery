@@ -1,4 +1,8 @@
-"""`python -m dbrecovery experiment run ...`: wire config, data and engines to the runner."""
+"""`python -m dbrecovery experiment run|merge`: wire config, data and engines to the runner.
+
+  run    load the dataset, connect to the engines, record the environment, run the matrix
+  merge  join per-engine run folders into one (see merge.py)
+"""
 from __future__ import annotations
 
 import argparse
@@ -21,6 +25,7 @@ from dbrecovery.config import (
     load_mongo_config,
     load_mysql_config,
 )
+from dbrecovery.data.tables import Tables
 from dbrecovery.experiments import environment
 from dbrecovery.experiments.base import Engine
 from dbrecovery.experiments.results import ResultWriter
@@ -28,10 +33,12 @@ from dbrecovery.experiments.runner import Plan, run_experiment
 
 log = logging.getLogger(__name__)
 ENGINE_NAMES = ("mysql", "mongodb")
-KNOWN_SIZES = tuple(SIZE_ORDERS) + tuple(s for s in DATASET_SIZES if s not in SIZE_ORDERS)
+KNOWN_SIZES = tuple(SIZE_ORDERS) + tuple(s for s in DATASET_SIZES if s not in SIZE_ORDERS)   # + "1k" (smoke test)
 
 
+# ------------------------------------------------------------------ arguments
 def _csv_list(value: str, allowed: tuple[str, ...], what: str) -> tuple[str, ...]:
+    """Parse "a,b" into ("a", "b"), refusing values outside `allowed`."""
     items = tuple(v.strip() for v in value.split(",") if v.strip())
     bad = [v for v in items if v not in allowed]
     if bad or not items:
@@ -66,11 +73,14 @@ def _plan(args: argparse.Namespace) -> Plan:
                 corruption=not args.no_corruption)
 
 
+def _absolute(path: Path) -> Path:
+    return path if path.is_absolute() else PROJECT_ROOT / path
+
+
 def _out_dir(args: argparse.Namespace) -> Path:
     if args.resume and not args.out:
         raise ValueError("--resume needs --out pointing at the run to continue")
-    out = args.out or RESULTS_DIR / f"run-{datetime.now():%Y%m%d-%H%M}"
-    out = out if out.is_absolute() else PROJECT_ROOT / out
+    out = _absolute(args.out or RESULTS_DIR / f"run-{datetime.now():%Y%m%d-%H%M}")
     if (out / "raw.csv").exists() and not args.resume:
         raise ValueError(f"{out} already has results; add --resume to continue it or choose another --out")
     return out
@@ -87,6 +97,7 @@ def check_resume_plan(out: Path, plan: Plan) -> None:
         raise ValueError(f"{out} was started with a different plan {saved}; resume with the same options")
 
 
+# ------------------------------------------------------------------ wiring
 def _engines(names: tuple[str, ...]) -> dict[str, Engine]:
     """Connect to every selected server before starting, so a missing one fails immediately."""
     from dbrecovery.experiments.mongo_engine import MongoEngine
@@ -103,7 +114,8 @@ def _always(engine: Engine) -> Callable[[], Engine]:
     return lambda: engine
 
 
-def _datasets(data_dir: Path) -> Callable:
+def _datasets(data_dir: Path) -> Callable[[str], Tables]:
+    """Read the Olist CSVs once; return a function that builds each size from them."""
     from dbrecovery.data.olist import build_dataset, load_olist
 
     full = load_olist(data_dir)
@@ -116,10 +128,7 @@ def _log_to_file(path: Path) -> None:
     logging.getLogger("dbrecovery").addHandler(handler)
 
 
-def _absolute(path: Path) -> Path:
-    return path if path.is_absolute() else PROJECT_ROOT / path
-
-
+# ------------------------------------------------------------------ commands
 def cmd_merge(args: argparse.Namespace) -> int:
     from dbrecovery.experiments.merge import merge_runs
 

@@ -32,6 +32,8 @@ def _chunks(items: Sequence[str], size: int) -> Iterable[Sequence[str]]:
 
 
 class MySQLEngine:
+    """The runner's Engine protocol (experiments/base.py) for MySQL."""
+
     name = "mysql"
 
     def __init__(self, cfg: MySQLConfig):
@@ -59,6 +61,7 @@ class MySQLEngine:
             conn.close()
 
     def describe(self) -> dict:
+        """Server settings and tool versions for environment.json."""
         conn = client.connect(self.cfg)
         try:
             with conn.cursor() as cur:
