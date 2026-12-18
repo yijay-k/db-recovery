@@ -1,0 +1,7 @@
+engine,step,account,privileges
+MySQL,"Backup (mysqldump, binlog copy)",bench_backup,"on the bench schemas: SELECT, SHOW VIEW, TRIGGER, LOCK TABLES, EVENT; server-wide: RELOAD, REPLICATION CLIENT, REPLICATION SLAVE"
+MySQL,Restore,bench_admin,"ALL on the bench schemas only; server-wide: REPLICATION_APPLIER, SESSION_VARIABLES_ADMIN"
+MySQL,Point-in-time replay,bench_admin,"same as restore (BINLOG events need REPLICATION_APPLIER, SESSION_VARIABLES_ADMIN)"
+MongoDB,Backup,bench_backup,built-in `backup` role
+MongoDB,Restore,bench_restore,built-in `restore` role
+MongoDB,Point-in-time replay,bench_pitr,custom role `benchOplogReplay`: anyAction on anyResource (superuser-equivalent)
