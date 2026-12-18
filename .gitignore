@@ -20,3 +20,10 @@ htmlcov/
 *.egg-info/
 
 /trash-bin
+
+# throw-away experiment runs (real results in results/<run>/ are committed)
+results/smoke/
+results/quick/
+
+# draft report wording: kept off the public repo (Turnitin indexes the web)
+report-notes/private/

@@ -89,6 +89,17 @@ def process_cpu_seconds(pid: int) -> float | None:
         return None
 
 
+def tool_version(executable: str) -> str:
+    """First line of `<tool> --version`, for the experiment's environment record."""
+    try:
+        out = subprocess.run([executable, "--version"], capture_output=True, text=True,
+                             timeout=10, check=True, env=scrubbed_env())
+    except (OSError, subprocess.SubprocessError) as exc:
+        return f"unavailable ({type(exc).__name__})"
+    lines = (out.stdout or out.stderr).strip().splitlines()
+    return lines[0] if lines else "unknown"
+
+
 # ------------------------------------------------------------- client memory
 class _RssSampler(threading.Thread):
     def __init__(self, pids: Sequence[int]):

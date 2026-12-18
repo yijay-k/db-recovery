@@ -97,7 +97,66 @@ down.
 
 Stop MongoDB with `make mongo-stop`. Run `make help` to list all commands.
 
-> The full experiment runner (`make run`) and the charts are the next step and are not built yet.
+### 7. Run the experiment
+```bash
+make experiment-smoke     # about 1 minute, tiny test dataset, no Kaggle data needed
+make experiment-quick     # 1k orders, 1 repetition: a real dry run (needs data/raw)
+make experiment           # the full matrix: every size x (1 warm-up + 5 runs). Takes hours.
+make experiment-resume    # continue the full run after an interruption (already-finished cases are skipped)
+```
+Add `ENGINES=mongodb` (or `ENGINES=mysql`) to run one database only. To run the two databases at different
+times, give each its own folder and join them afterwards (never run both at once: they would slow each other
+down and spoil the timings):
+```bash
+make experiment ENGINES=mongodb RUN=final-mongodb
+make experiment ENGINES=mysql RUN=final-mysql
+make experiment-merge RUN=final INPUTS="results/final-mongodb results/final-mysql"
+make analyse              # tables, charts, results/final/RESULTS.md and the Results section below
+```
+To resume one of these, repeat the same `ENGINES` and `RUN` with `make experiment-resume`.
+The full run writes to `results/final/`:
+- `raw.csv`: one row per recovery attempt (columns below)
+- `environment.json`: machine, OS, server and tool versions, settings, git commit
+- `run.log`: progress and any error details
+
+Leave the laptop plugged in and awake (for example `caffeinate -i make experiment`) and close other heavy apps,
+because other load changes the timings.
+
+What each case does:
+
+| Case | Failure | Recovery | Runs |
+|---|---|---|---|
+| S1-T1 / S1-T2 | whole database dropped | full dump / gzip dump restored | warm-up + 5 |
+| S2-T4 / S2-T1 | `products` table/collection dropped | that table only / everything restored | warm-up + 5 |
+| S3-T1 and S3-T3 | 200 new orders + 100 status changes after the backup, then 10% of orders deleted | full restore vs full restore + log replay up to the delete (PITR) | warm-up + 5 |
+| S4 | backup truncated or one bit flipped (T1 and T2), database lost | SHA-256 check, then a restore attempted anyway | once |
+
+### 8. Turn the results into tables and charts
+```bash
+make analyse              # results/final -> RESULTS.md, tables/*.csv, charts/*.png, and the Results section below
+make analyse-smoke        # same for the smoke run (README untouched)
+```
+Each table is also a CSV in `results/<run>/tables/` (opens in Excel), and each chart is a 300 dpi PNG in
+`results/<run>/charts/` sized for the IEEE template. Warm-up runs and failed attempts are left out
+automatically; times are mean ± standard deviation over the 5 measured runs.
+
+| File | Use it for |
+|---|---|
+| `tables/datasets.csv` | dataset sizes (Data Collection) |
+| `tables/backup.csv`, `charts/backup_time.png`, `charts/backup_size.png` | backup time, size, compression ratio |
+| `tables/recovery.csv`, `charts/restore_time.png` | restore time (RTO), records lost, completeness, integrity per failure |
+| `tables/pitr.csv`, `charts/records_lost.png` | full restore vs point-in-time recovery after the bad delete |
+| `tables/corruption.csv` | corrupted-backup detection |
+| `tables/resources.csv`, `charts/resources.png` | CPU and memory |
+| `tables/privileges.csv` | least-privilege accounts each step needs (access control) |
+
+---
+
+## Results
+<!-- RESULTS:START -->
+_No results yet._ The full experiment hasn't been run. After `make experiment` finishes, `make analyse` replaces
+this section with every table and chart from `results/final/`.
+<!-- RESULTS:END -->
 
 ---
 
@@ -105,7 +164,10 @@ Stop MongoDB with `make mongo-stop`. Run `make help` to list all commands.
 ```
 dbrecovery/
   config.py              settings from .env (frozen dataclasses, database-name allow-list)
-  cli.py, __main__.py    python -m dbrecovery {doctor, mongo, mysql, data}
+  cli.py, __main__.py    python -m dbrecovery {doctor, mongo, mysql, data, experiment, analyse}
+  experiments/           runner (matrix, reloads, resume), cases (S1-S4), workload (S3 writes),
+                         mysql_engine / mongo_engine adapters, results (CSV), environment (versions)
+  analysis/              summary (mean ± SD tables), charts (PNG), report (RESULTS.md + README section)
   data/                  schema (single source of truth), Olist loader, Tables, MongoDB document model
   engines/mysql/         client (load/snapshot), backup, restore (+ PITR), setup (accounts), schema.sql
   engines/mongo/         client, backup (+ oplog), restore (+ replay), server (start/stop/accounts), tools
@@ -119,6 +181,14 @@ engines share one schema, one integrity checker and one measurement harness, so 
 way.
 
 ## What the metrics mean
+Columns in `raw.csv`: `backup_*` for the backup step, `log_backup_*` for copying the binlog/oplog (T3 only),
+`restore_*` for the recovery (for T3 this is base restore + replay; `replay_seconds` is the replay part alone),
+`restore_ok` (the tool exited cleanly), `corruption_detected` (S4: the SHA-256 manifest caught the damage), and
+the outcome columns below. `warmup=True` rows are the discarded warm-up run.
+Rows with a non-empty `error` are failed attempts. A resumed run retries them and appends a new row, so analysis
+must drop error rows (and warm-up rows) before averaging. Error text can contain local file paths: check it before
+publishing `raw.csv`.
+
 - **seconds**: wall-clock time, including `fsync` of the backup files. A backup only counts once it's on disk.
 - **client_cpu_seconds**: CPU used by the tool processes (mysqldump, mongorestore, gzip...). This is exact, from
   the operating system's per-child accounting.
@@ -138,3 +208,10 @@ way.
 - The 5× scale-up repeats rows with new IDs, so its compression ratios are optimistic.
 - Restore times are measured with a warm operating-system file cache.
 - MongoDB oplog replay needs an account with unlimited rights (`anyAction`). This is a real least-privilege gap.
+- S2 drops `products`. In MySQL, `order_items` references it, so the drop is only possible with foreign-key checks
+  turned off (as an administrator forcing it would). With checks on, MySQL refuses the drop, which is itself a
+  protection MongoDB doesn't have.
+- The S4 corruption cases run once per size (they test detection, not speed).
+- Log backups are not like-for-like: `mysqlbinlog` copies whole binary log files (all databases, including events
+  after the accident), while the oplog dump is filtered to this database and time window. On an otherwise idle
+  server the difference is small, but compare `log_backup_*` with care.

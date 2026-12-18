@@ -48,8 +48,9 @@ shop data, then measures which one recovers faster, with less data lost, and wit
 | Backups and restores T1–T4, MySQL | Done, unit-tested. Integration tests run only after `make mysql-setup` |
 | Integrity checker (completeness, records lost, stale rows) | Done, tested |
 | Code audit | Done, see `docs/AUDIT.md` |
-| **Experiment runner (S1–S4 × sizes × repetitions → CSV)** | **Not built yet** |
-| **Charts / results tables** | **Not built yet** |
+| Experiment runner (S1–S4 × sizes × repetitions → CSV) | Done. Unit-tested; live-tested on MongoDB. MySQL part runs after `make mysql-setup` |
+| **Full experiment run (`make experiment`)** | **Not run yet** (needs MySQL setup + Olist data) |
+| Charts / results tables (`make analyse`) | Done, unit-tested. Fill in after the full run |
 | Literature notes for the report | In `report-notes/` (students write the final prose) |
 
 ---
@@ -143,6 +144,11 @@ reason says why.
 | `make mongo-start` / `mongo-stop` / `mongo-status` | Manage the project's MongoDB |
 | `make mysql-setup` | (Re)create the MySQL bench accounts |
 | `make data` | Dataset row counts per size |
+| `make experiment-smoke` | 1-minute run of every case on the tiny test dataset (no Kaggle data needed) |
+| `make experiment-quick` | 1k orders, 1 run: real dry run |
+| `make analyse` | Tables, charts and RESULTS.md for `results/$(RUN)`; refreshes README's Results section |
+| `make experiment` / `experiment-resume` | Full matrix (hours) → `results/final/raw.csv`; resume skips finished cases. `ENGINES=mongodb` runs one DB |
+| `make experiment-merge RUN=final INPUTS="a b"` | Join per-engine runs (e.g. `results/final-mongodb`, `results/final-mysql`) into one folder for `make analyse` |
 | `make lint` | Lint (ruff) + type check (mypy) |
 | `make test-unit` | Fast tests, no databases needed |
 | `make test` | All tests (integration tests use the separate `shopdb_test` database) |
@@ -171,6 +177,8 @@ and authentication database `admin`. For MySQL, use any client on `127.0.0.1:330
 | `Refusing to use database ...` | `MYSQL_DATABASE`/`MONGO_DATABASE` changed | Only `shopdb_bench` / `shopdb_test` are allowed (safety guard) |
 | `Refusing to replay: events for other databases` | Safety check in MySQL PITR | Expected protection. Don't bypass it; report it to the user |
 | `Expected one mysqld process` | MySQL not running, or two instances | Start MySQL (System Settings → MySQL, or `brew services start mysql`) |
+| `N cases failed in a row - stopping` (experiment) | A server went down or the disk is full | Read `results/<run>/run.log` and the `error` column, fix the cause, then `make experiment-resume` |
+| `results/<run> already has results` | Re-running into the same folder | `make experiment-resume` to continue it, or pick another `RUN=name` |
 | MongoDB won't start after a crash | Unclean shutdown | Run `make mongo-start` again (the journal recovers it). Check `.runtime/mongo-logs/mongod.log` |
 
 ---
@@ -189,6 +197,9 @@ dbrecovery/
                        restore (dump replay, safe PITR), setup (accounts), schema.sql
   engines/mongo/       client, backup (dump, oplog), restore (restore, oplog replay),
                        server (start/stop/accounts), tools
+  experiments/         runner (matrix, lazy reloads, resume, error rows), cases (S1–S4), workload (S3 writes),
+                       mysql_engine/mongo_engine adapters, results (CSV columns), environment (versions)
+  analysis/            summary (mean ± SD tables), charts (PNG, 300 dpi), report (RESULTS.md, README section)
   integrity/           fingerprint (completeness, records lost, stale rows, integrity),
                        manifest (SHA-256 manifests + deliberate corruption for S4)
   util/                proc (runs + measures tool pipelines), secrets (0600 option files),

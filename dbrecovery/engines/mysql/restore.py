@@ -88,7 +88,7 @@ def replay_binlog(
         f"--start-position={start_pos}",
         f"--stop-position={stop_pos}",
         *(str(binlog_dir / f) for f in files),
-    ]], stdout_path=decoded, timeout=TOOL_TIMEOUT_SECONDS)
+    ]], stdout_path=decoded, server_pid=server_pid, timeout=TOOL_TIMEOUT_SECONDS)
     foreign = foreign_databases(decoded.read_text(encoding="utf-8", errors="replace"), cfg.database)
     if foreign:
         raise ReplayScopeError(f"Refusing to replay: events for other databases {sorted(foreign)}")

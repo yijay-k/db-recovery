@@ -2,7 +2,7 @@
 PY := .venv/bin/python
 CLI := $(PY) -m dbrecovery
 
-.PHONY: help install env doctor mongo-start mongo-stop mongo-status mysql-setup data lint test test-unit coverage clean
+.PHONY: help install env doctor mongo-start mongo-stop mongo-status mysql-setup data experiment-smoke experiment-quick experiment experiment-resume experiment-merge analyse analyse-smoke lint test test-unit coverage clean
 
 help:            ## show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -32,6 +32,32 @@ mysql-setup:     ## create bench MySQL accounts (needs MYSQL_ROOT_PASSWORD in .e
 
 data:            ## row counts for every dataset size (needs data/raw/olist_*.csv)
 	$(CLI) data summary
+
+ENGINES ?= mysql,mongodb
+RUN ?= final
+
+experiment-smoke: ## 1-minute check on the tiny test dataset (no Kaggle data needed)
+	rm -rf results/smoke
+	$(CLI) experiment run --data-dir tests/fixtures/olist --sizes full --reps 1 --warmup 0 --engines $(ENGINES) --out results/smoke
+
+experiment-quick: ## short real run: 1k orders, 1 repetition (needs data/raw)
+	rm -rf results/quick
+	$(CLI) experiment run --quick --engines $(ENGINES) --out results/quick
+
+experiment:      ## FULL matrix, all sizes x 5 runs + warm-up (hours) -> results/$(RUN)/raw.csv
+	$(CLI) experiment run --engines $(ENGINES) --out results/$(RUN)
+
+experiment-resume: ## continue an interrupted full run
+	$(CLI) experiment run --engines $(ENGINES) --out results/$(RUN) --resume
+
+experiment-merge: ## join per-engine runs: make experiment-merge RUN=final INPUTS="results/final-mongodb results/final-mysql"
+	$(CLI) experiment merge --out results/$(RUN) --inputs $(INPUTS)
+
+analyse:         ## tables + charts + RESULTS.md for results/$(RUN), and refresh README's Results section
+	$(CLI) analyse --run results/$(RUN) --readme
+
+analyse-smoke:   ## same for the smoke run (README untouched)
+	$(CLI) analyse --run results/smoke
 
 lint:            ## ruff lint + mypy type check
 	.venv/bin/ruff check dbrecovery tests

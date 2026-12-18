@@ -5,6 +5,8 @@
   mongo start|stop|status
   mysql setup          create least-privilege accounts (needs MYSQL_ROOT_PASSWORD once)
   data summary         load Olist and print row counts for every experiment size
+  experiment run       run the backup/recovery matrix and write results/<run>/raw.csv
+  analyse              tables, charts and RESULTS.md for a run (--readme: update README)
 """
 from __future__ import annotations
 
@@ -160,6 +162,12 @@ def build_parser() -> argparse.ArgumentParser:
     data = sub.add_parser("data", help="dataset utilities")
     data.add_argument("action", choices=("summary",))
     data.set_defaults(fn=cmd_data)
+    from dbrecovery.experiments.command import add_parser as add_experiment_parser
+
+    add_experiment_parser(sub)
+    from dbrecovery.analysis.report import add_parser as add_analyse_parser
+
+    add_analyse_parser(sub)
     return parser
 
 
