@@ -1,0 +1,217 @@
+2026-12-18 22:01:07,584 INFO dbrecovery.experiments.command: Run final-mysql: engines=mysql sizes=10k,25k,50k,full runs=6 (warm-up 1) corruption=True
+2026-12-18 22:01:09,531 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:01:10,230 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 2.1s
+2026-12-18 22:01:11,863 INFO dbrecovery.experiments.runner: mysql 10k case 1/34 (S1 T1 rep 0) 3.7s
+2026-12-18 22:01:14,105 INFO dbrecovery.experiments.runner: mysql 10k case 2/34 (S1 T2 rep 0) 2.2s
+2026-12-18 22:01:18,106 INFO dbrecovery.experiments.runner: mysql 10k case 3/34 (S2 T4 rep 0) 4.0s
+2026-12-18 22:01:22,655 INFO dbrecovery.experiments.runner: mysql 10k case 4/34 (S2 T1 rep 0) 4.5s
+2026-12-18 22:01:26,966 INFO dbrecovery.experiments.runner: mysql 10k case 5/34 (S3 T1 rep 0) 4.3s
+2026-12-18 22:01:28,280 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:01:29,460 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 2.5s
+2026-12-18 22:01:31,419 INFO dbrecovery.experiments.runner: mysql 10k case 6/34 (S1 T1 rep 1) 4.5s
+2026-12-18 22:01:33,750 INFO dbrecovery.experiments.runner: mysql 10k case 7/34 (S1 T2 rep 1) 2.3s
+2026-12-18 22:01:35,191 INFO dbrecovery.experiments.runner: mysql 10k case 8/34 (S2 T4 rep 1) 1.4s
+2026-12-18 22:01:36,865 INFO dbrecovery.experiments.runner: mysql 10k case 9/34 (S2 T1 rep 1) 1.7s
+2026-12-18 22:01:39,784 INFO dbrecovery.experiments.runner: mysql 10k case 10/34 (S3 T1 rep 1) 2.9s
+2026-12-18 22:01:40,671 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:01:41,286 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 1.5s
+2026-12-18 22:01:43,021 INFO dbrecovery.experiments.runner: mysql 10k case 11/34 (S1 T1 rep 2) 3.2s
+2026-12-18 22:01:45,121 INFO dbrecovery.experiments.runner: mysql 10k case 12/34 (S1 T2 rep 2) 2.1s
+2026-12-18 22:01:46,080 INFO dbrecovery.experiments.runner: mysql 10k case 13/34 (S2 T4 rep 2) 1.0s
+2026-12-18 22:01:47,356 INFO dbrecovery.experiments.runner: mysql 10k case 14/34 (S2 T1 rep 2) 1.3s
+2026-12-18 22:01:50,479 INFO dbrecovery.experiments.runner: mysql 10k case 15/34 (S3 T1 rep 2) 3.1s
+2026-12-18 22:01:51,344 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:01:51,941 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 1.5s
+2026-12-18 22:01:53,211 INFO dbrecovery.experiments.runner: mysql 10k case 16/34 (S1 T1 rep 3) 2.7s
+2026-12-18 22:01:54,599 INFO dbrecovery.experiments.runner: mysql 10k case 17/34 (S1 T2 rep 3) 1.4s
+2026-12-18 22:01:55,387 INFO dbrecovery.experiments.runner: mysql 10k case 18/34 (S2 T4 rep 3) 0.8s
+2026-12-18 22:01:56,709 INFO dbrecovery.experiments.runner: mysql 10k case 19/34 (S2 T1 rep 3) 1.3s
+2026-12-18 22:02:00,455 INFO dbrecovery.experiments.runner: mysql 10k case 20/34 (S3 T1 rep 3) 3.7s
+2026-12-18 22:02:01,458 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:02:02,120 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 1.7s
+2026-12-18 22:02:03,701 INFO dbrecovery.experiments.runner: mysql 10k case 21/34 (S1 T1 rep 4) 3.2s
+2026-12-18 22:02:05,070 INFO dbrecovery.experiments.runner: mysql 10k case 22/34 (S1 T2 rep 4) 1.4s
+2026-12-18 22:02:05,872 INFO dbrecovery.experiments.runner: mysql 10k case 23/34 (S2 T4 rep 4) 0.8s
+2026-12-18 22:02:07,193 INFO dbrecovery.experiments.runner: mysql 10k case 24/34 (S2 T1 rep 4) 1.3s
+2026-12-18 22:02:09,833 INFO dbrecovery.experiments.runner: mysql 10k case 25/34 (S3 T1 rep 4) 2.6s
+2026-12-18 22:02:10,992 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:02:11,850 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 2.0s
+2026-12-18 22:02:13,791 INFO dbrecovery.experiments.runner: mysql 10k case 26/34 (S1 T1 rep 5) 4.0s
+2026-12-18 22:02:15,260 INFO dbrecovery.experiments.runner: mysql 10k case 27/34 (S1 T2 rep 5) 1.5s
+2026-12-18 22:02:16,265 INFO dbrecovery.experiments.runner: mysql 10k case 28/34 (S2 T4 rep 5) 1.0s
+2026-12-18 22:02:18,186 INFO dbrecovery.experiments.runner: mysql 10k case 29/34 (S2 T1 rep 5) 1.9s
+2026-12-18 22:02:20,703 INFO dbrecovery.experiments.runner: mysql 10k case 30/34 (S3 T1 rep 5) 2.5s
+2026-12-18 22:02:21,502 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:02:22,027 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 1.3s
+2026-12-18 22:02:22,722 INFO dbrecovery.experiments.runner: mysql 10k case 31/34 (S4 T1 truncate rep 1) 2.0s
+2026-12-18 22:02:23,456 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:02:23,986 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 1.3s
+2026-12-18 22:02:24,668 INFO dbrecovery.experiments.runner: mysql 10k case 32/34 (S4 T1 bitflip rep 1) 1.9s
+2026-12-18 22:02:25,594 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:02:26,118 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 1.4s
+2026-12-18 22:02:26,879 INFO dbrecovery.experiments.runner: mysql 10k case 33/34 (S4 T2 truncate rep 1) 2.2s
+2026-12-18 22:02:27,601 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 10000, 'sellers': 1625, 'products': 6692, 'orders': 10000, 'order_items': 11351, 'payments': 10552}
+2026-12-18 22:02:28,117 INFO dbrecovery.experiments.runner: mysql: loaded 10k in 1.2s
+2026-12-18 22:02:28,912 INFO dbrecovery.experiments.runner: mysql 10k case 34/34 (S4 T2 bitflip rep 1) 2.0s
+2026-12-18 22:02:31,167 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:02:32,521 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.8s
+2026-12-18 22:02:36,077 INFO dbrecovery.experiments.runner: mysql 25k case 1/34 (S1 T1 rep 0) 6.4s
+2026-12-18 22:02:40,058 INFO dbrecovery.experiments.runner: mysql 25k case 2/34 (S1 T2 rep 0) 4.0s
+2026-12-18 22:02:42,903 INFO dbrecovery.experiments.runner: mysql 25k case 3/34 (S2 T4 rep 0) 2.8s
+2026-12-18 22:02:46,486 INFO dbrecovery.experiments.runner: mysql 25k case 4/34 (S2 T1 rep 0) 3.6s
+2026-12-18 22:02:52,935 INFO dbrecovery.experiments.runner: mysql 25k case 5/34 (S3 T1 rep 0) 6.4s
+2026-12-18 22:02:54,484 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:02:55,744 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.8s
+2026-12-18 22:02:58,291 INFO dbrecovery.experiments.runner: mysql 25k case 6/34 (S1 T1 rep 1) 5.4s
+2026-12-18 22:03:01,219 INFO dbrecovery.experiments.runner: mysql 25k case 7/34 (S1 T2 rep 1) 2.9s
+2026-12-18 22:03:03,641 INFO dbrecovery.experiments.runner: mysql 25k case 8/34 (S2 T4 rep 1) 2.4s
+2026-12-18 22:03:07,005 INFO dbrecovery.experiments.runner: mysql 25k case 9/34 (S2 T1 rep 1) 3.4s
+2026-12-18 22:03:13,941 INFO dbrecovery.experiments.runner: mysql 25k case 10/34 (S3 T1 rep 1) 6.9s
+2026-12-18 22:03:16,126 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:03:18,125 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 4.2s
+2026-12-18 22:03:20,665 INFO dbrecovery.experiments.runner: mysql 25k case 11/34 (S1 T1 rep 2) 6.7s
+2026-12-18 22:03:23,393 INFO dbrecovery.experiments.runner: mysql 25k case 12/34 (S1 T2 rep 2) 2.7s
+2026-12-18 22:03:24,849 INFO dbrecovery.experiments.runner: mysql 25k case 13/34 (S2 T4 rep 2) 1.5s
+2026-12-18 22:03:27,514 INFO dbrecovery.experiments.runner: mysql 25k case 14/34 (S2 T1 rep 2) 2.7s
+2026-12-18 22:03:32,713 INFO dbrecovery.experiments.runner: mysql 25k case 15/34 (S3 T1 rep 2) 5.2s
+2026-12-18 22:03:34,261 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:03:35,468 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.8s
+2026-12-18 22:03:38,015 INFO dbrecovery.experiments.runner: mysql 25k case 16/34 (S1 T1 rep 3) 5.3s
+2026-12-18 22:03:41,131 INFO dbrecovery.experiments.runner: mysql 25k case 17/34 (S1 T2 rep 3) 3.1s
+2026-12-18 22:03:42,589 INFO dbrecovery.experiments.runner: mysql 25k case 18/34 (S2 T4 rep 3) 1.5s
+2026-12-18 22:03:45,082 INFO dbrecovery.experiments.runner: mysql 25k case 19/34 (S2 T1 rep 3) 2.5s
+2026-12-18 22:03:50,528 INFO dbrecovery.experiments.runner: mysql 25k case 20/34 (S3 T1 rep 3) 5.4s
+2026-12-18 22:03:52,051 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:03:53,242 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.7s
+2026-12-18 22:03:55,658 INFO dbrecovery.experiments.runner: mysql 25k case 21/34 (S1 T1 rep 4) 5.1s
+2026-12-18 22:03:58,439 INFO dbrecovery.experiments.runner: mysql 25k case 22/34 (S1 T2 rep 4) 2.8s
+2026-12-18 22:04:00,516 INFO dbrecovery.experiments.runner: mysql 25k case 23/34 (S2 T4 rep 4) 2.1s
+2026-12-18 22:04:03,904 INFO dbrecovery.experiments.runner: mysql 25k case 24/34 (S2 T1 rep 4) 3.4s
+2026-12-18 22:04:09,358 INFO dbrecovery.experiments.runner: mysql 25k case 25/34 (S3 T1 rep 4) 5.5s
+2026-12-18 22:04:10,886 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:04:12,085 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.7s
+2026-12-18 22:04:14,659 INFO dbrecovery.experiments.runner: mysql 25k case 26/34 (S1 T1 rep 5) 5.3s
+2026-12-18 22:04:17,607 INFO dbrecovery.experiments.runner: mysql 25k case 27/34 (S1 T2 rep 5) 2.9s
+2026-12-18 22:04:19,071 INFO dbrecovery.experiments.runner: mysql 25k case 28/34 (S2 T4 rep 5) 1.5s
+2026-12-18 22:04:21,569 INFO dbrecovery.experiments.runner: mysql 25k case 29/34 (S2 T1 rep 5) 2.5s
+2026-12-18 22:04:26,838 INFO dbrecovery.experiments.runner: mysql 25k case 30/34 (S3 T1 rep 5) 5.3s
+2026-12-18 22:04:28,366 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:04:29,638 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.8s
+2026-12-18 22:04:30,964 INFO dbrecovery.experiments.runner: mysql 25k case 31/34 (S4 T1 truncate rep 1) 4.1s
+2026-12-18 22:04:32,925 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:04:34,674 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 3.7s
+2026-12-18 22:04:36,411 INFO dbrecovery.experiments.runner: mysql 25k case 32/34 (S4 T1 bitflip rep 1) 5.4s
+2026-12-18 22:04:37,958 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:04:39,180 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.8s
+2026-12-18 22:04:40,508 INFO dbrecovery.experiments.runner: mysql 25k case 33/34 (S4 T2 truncate rep 1) 4.1s
+2026-12-18 22:04:42,010 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 25000, 'sellers': 2250, 'products': 13372, 'orders': 25000, 'order_items': 28352, 'payments': 26065}
+2026-12-18 22:04:43,203 INFO dbrecovery.experiments.runner: mysql: loaded 25k in 2.7s
+2026-12-18 22:04:44,534 INFO dbrecovery.experiments.runner: mysql 25k case 34/34 (S4 T2 bitflip rep 1) 4.0s
+2026-12-18 22:04:48,867 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:04:51,386 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.3s
+2026-12-18 22:04:56,139 INFO dbrecovery.experiments.runner: mysql 50k case 1/34 (S1 T1 rep 0) 10.1s
+2026-12-18 22:05:01,562 INFO dbrecovery.experiments.runner: mysql 50k case 2/34 (S1 T2 rep 0) 5.4s
+2026-12-18 22:05:04,324 INFO dbrecovery.experiments.runner: mysql 50k case 3/34 (S2 T4 rep 0) 2.8s
+2026-12-18 22:05:09,033 INFO dbrecovery.experiments.runner: mysql 50k case 4/34 (S2 T1 rep 0) 4.7s
+2026-12-18 22:05:20,737 INFO dbrecovery.experiments.runner: mysql 50k case 5/34 (S3 T1 rep 0) 11.7s
+2026-12-18 22:05:25,051 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:05:28,531 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 7.8s
+2026-12-18 22:05:33,319 INFO dbrecovery.experiments.runner: mysql 50k case 6/34 (S1 T1 rep 1) 12.6s
+2026-12-18 22:05:38,549 INFO dbrecovery.experiments.runner: mysql 50k case 7/34 (S1 T2 rep 1) 5.2s
+2026-12-18 22:05:41,199 INFO dbrecovery.experiments.runner: mysql 50k case 8/34 (S2 T4 rep 1) 2.6s
+2026-12-18 22:05:45,944 INFO dbrecovery.experiments.runner: mysql 50k case 9/34 (S2 T1 rep 1) 4.7s
+2026-12-18 22:05:55,588 INFO dbrecovery.experiments.runner: mysql 50k case 10/34 (S3 T1 rep 1) 9.6s
+2026-12-18 22:05:58,614 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:06:00,979 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.4s
+2026-12-18 22:06:06,650 INFO dbrecovery.experiments.runner: mysql 50k case 11/34 (S1 T1 rep 2) 11.1s
+2026-12-18 22:06:13,388 INFO dbrecovery.experiments.runner: mysql 50k case 12/34 (S1 T2 rep 2) 6.7s
+2026-12-18 22:06:16,166 INFO dbrecovery.experiments.runner: mysql 50k case 13/34 (S2 T4 rep 2) 2.8s
+2026-12-18 22:06:20,833 INFO dbrecovery.experiments.runner: mysql 50k case 14/34 (S2 T1 rep 2) 4.7s
+2026-12-18 22:06:32,196 INFO dbrecovery.experiments.runner: mysql 50k case 15/34 (S3 T1 rep 2) 11.4s
+2026-12-18 22:06:35,125 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:06:37,458 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.3s
+2026-12-18 22:06:42,013 INFO dbrecovery.experiments.runner: mysql 50k case 16/34 (S1 T1 rep 3) 9.8s
+2026-12-18 22:06:47,053 INFO dbrecovery.experiments.runner: mysql 50k case 17/34 (S1 T2 rep 3) 5.0s
+2026-12-18 22:06:49,680 INFO dbrecovery.experiments.runner: mysql 50k case 18/34 (S2 T4 rep 3) 2.6s
+2026-12-18 22:06:54,695 INFO dbrecovery.experiments.runner: mysql 50k case 19/34 (S2 T1 rep 3) 5.0s
+2026-12-18 22:07:05,540 INFO dbrecovery.experiments.runner: mysql 50k case 20/34 (S3 T1 rep 3) 10.8s
+2026-12-18 22:07:09,516 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:07:11,945 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 6.4s
+2026-12-18 22:07:16,704 INFO dbrecovery.experiments.runner: mysql 50k case 21/34 (S1 T1 rep 4) 11.2s
+2026-12-18 22:07:23,067 INFO dbrecovery.experiments.runner: mysql 50k case 22/34 (S1 T2 rep 4) 6.4s
+2026-12-18 22:07:25,954 INFO dbrecovery.experiments.runner: mysql 50k case 23/34 (S2 T4 rep 4) 2.9s
+2026-12-18 22:07:30,919 INFO dbrecovery.experiments.runner: mysql 50k case 24/34 (S2 T1 rep 4) 5.0s
+2026-12-18 22:07:40,781 INFO dbrecovery.experiments.runner: mysql 50k case 25/34 (S3 T1 rep 4) 9.9s
+2026-12-18 22:07:43,718 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:07:46,047 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.3s
+2026-12-18 22:07:50,688 INFO dbrecovery.experiments.runner: mysql 50k case 26/34 (S1 T1 rep 5) 9.9s
+2026-12-18 22:07:55,802 INFO dbrecovery.experiments.runner: mysql 50k case 27/34 (S1 T2 rep 5) 5.1s
+2026-12-18 22:07:58,441 INFO dbrecovery.experiments.runner: mysql 50k case 28/34 (S2 T4 rep 5) 2.6s
+2026-12-18 22:08:03,083 INFO dbrecovery.experiments.runner: mysql 50k case 29/34 (S2 T1 rep 5) 4.6s
+2026-12-18 22:08:12,976 INFO dbrecovery.experiments.runner: mysql 50k case 30/34 (S3 T1 rep 5) 9.9s
+2026-12-18 22:08:15,898 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:08:18,233 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.3s
+2026-12-18 22:08:20,542 INFO dbrecovery.experiments.runner: mysql 50k case 31/34 (S4 T1 truncate rep 1) 7.6s
+2026-12-18 22:08:23,395 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:08:25,742 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.2s
+2026-12-18 22:08:30,374 INFO dbrecovery.experiments.runner: mysql 50k case 32/34 (S4 T1 bitflip rep 1) 9.8s
+2026-12-18 22:08:33,234 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:08:35,582 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.2s
+2026-12-18 22:08:38,199 INFO dbrecovery.experiments.runner: mysql 50k case 33/34 (S4 T2 truncate rep 1) 7.8s
+2026-12-18 22:08:41,027 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 50000, 'sellers': 2687, 'products': 21461, 'orders': 50000, 'order_items': 56629, 'payments': 52205}
+2026-12-18 22:08:43,362 INFO dbrecovery.experiments.runner: mysql: loaded 50k in 5.2s
+2026-12-18 22:08:46,107 INFO dbrecovery.experiments.runner: mysql 50k case 34/34 (S4 T2 bitflip rep 1) 7.9s
+2026-12-18 22:08:54,512 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:08:59,108 INFO dbrecovery.experiments.runner: mysql: loaded full in 10.4s
+2026-12-18 22:09:08,109 INFO dbrecovery.experiments.runner: mysql full case 1/34 (S1 T1 rep 0) 19.4s
+2026-12-18 22:09:18,329 INFO dbrecovery.experiments.runner: mysql full case 2/34 (S1 T2 rep 0) 10.2s
+2026-12-18 22:09:23,262 INFO dbrecovery.experiments.runner: mysql full case 3/34 (S2 T4 rep 0) 4.9s
+2026-12-18 22:09:32,603 INFO dbrecovery.experiments.runner: mysql full case 4/34 (S2 T1 rep 0) 9.3s
+2026-12-18 22:09:50,974 INFO dbrecovery.experiments.runner: mysql full case 5/34 (S3 T1 rep 0) 18.4s
+2026-12-18 22:09:56,823 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:10:01,377 INFO dbrecovery.experiments.runner: mysql: loaded full in 10.4s
+2026-12-18 22:10:10,534 INFO dbrecovery.experiments.runner: mysql full case 6/34 (S1 T1 rep 1) 19.6s
+2026-12-18 22:10:21,210 INFO dbrecovery.experiments.runner: mysql full case 7/34 (S1 T2 rep 1) 10.7s
+2026-12-18 22:10:26,857 INFO dbrecovery.experiments.runner: mysql full case 8/34 (S2 T4 rep 1) 5.6s
+2026-12-18 22:10:38,009 INFO dbrecovery.experiments.runner: mysql full case 9/34 (S2 T1 rep 1) 11.2s
+2026-12-18 22:10:58,003 INFO dbrecovery.experiments.runner: mysql full case 10/34 (S3 T1 rep 1) 20.0s
+2026-12-18 22:11:04,706 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:11:10,421 INFO dbrecovery.experiments.runner: mysql: loaded full in 12.4s
+2026-12-18 22:11:26,411 INFO dbrecovery.experiments.runner: mysql full case 11/34 (S1 T1 rep 2) 28.4s
+2026-12-18 22:11:41,522 INFO dbrecovery.experiments.runner: mysql full case 12/34 (S1 T2 rep 2) 15.1s
+2026-12-18 22:11:51,739 INFO dbrecovery.experiments.runner: mysql full case 13/34 (S2 T4 rep 2) 10.2s
+2026-12-18 22:12:03,733 INFO dbrecovery.experiments.runner: mysql full case 14/34 (S2 T1 rep 2) 12.0s
+2026-12-18 22:12:24,130 INFO dbrecovery.experiments.runner: mysql full case 15/34 (S3 T1 rep 2) 20.4s
+2026-12-18 22:12:30,108 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:12:35,403 INFO dbrecovery.experiments.runner: mysql: loaded full in 11.3s
+2026-12-18 22:12:49,253 INFO dbrecovery.experiments.runner: mysql full case 16/34 (S1 T1 rep 3) 25.1s
+2026-12-18 22:13:01,861 INFO dbrecovery.experiments.runner: mysql full case 17/34 (S1 T2 rep 3) 12.6s
+2026-12-18 22:13:06,895 INFO dbrecovery.experiments.runner: mysql full case 18/34 (S2 T4 rep 3) 5.0s
+2026-12-18 22:13:16,627 INFO dbrecovery.experiments.runner: mysql full case 19/34 (S2 T1 rep 3) 9.7s
+2026-12-18 22:13:36,687 INFO dbrecovery.experiments.runner: mysql full case 20/34 (S3 T1 rep 3) 20.1s
+2026-12-18 22:13:43,066 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:13:48,191 INFO dbrecovery.experiments.runner: mysql: loaded full in 11.5s
+2026-12-18 22:13:58,480 INFO dbrecovery.experiments.runner: mysql full case 21/34 (S1 T1 rep 4) 21.8s
+2026-12-18 22:14:09,213 INFO dbrecovery.experiments.runner: mysql full case 22/34 (S1 T2 rep 4) 10.7s
+2026-12-18 22:14:15,461 INFO dbrecovery.experiments.runner: mysql full case 23/34 (S2 T4 rep 4) 6.2s
+2026-12-18 22:14:25,406 INFO dbrecovery.experiments.runner: mysql full case 24/34 (S2 T1 rep 4) 9.9s
+2026-12-18 22:14:48,025 INFO dbrecovery.experiments.runner: mysql full case 25/34 (S3 T1 rep 4) 22.6s
+2026-12-18 22:14:57,193 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:15:03,133 INFO dbrecovery.experiments.runner: mysql: loaded full in 15.1s
+2026-12-18 22:15:13,088 INFO dbrecovery.experiments.runner: mysql full case 26/34 (S1 T1 rep 5) 25.1s
+2026-12-18 22:15:25,943 INFO dbrecovery.experiments.runner: mysql full case 27/34 (S1 T2 rep 5) 12.9s
+2026-12-18 22:15:33,399 INFO dbrecovery.experiments.runner: mysql full case 28/34 (S2 T4 rep 5) 7.5s
+2026-12-18 22:15:47,067 INFO dbrecovery.experiments.runner: mysql full case 29/34 (S2 T1 rep 5) 13.7s
+2026-12-18 22:16:12,977 INFO dbrecovery.experiments.runner: mysql full case 30/34 (S3 T1 rep 5) 25.9s
+2026-12-18 22:16:18,862 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:16:24,266 INFO dbrecovery.experiments.runner: mysql: loaded full in 11.3s
+2026-12-18 22:16:28,846 INFO dbrecovery.experiments.runner: mysql full case 31/34 (S4 T1 truncate rep 1) 15.9s
+2026-12-18 22:16:34,855 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:16:39,949 INFO dbrecovery.experiments.runner: mysql: loaded full in 11.1s
+2026-12-18 22:16:51,141 INFO dbrecovery.experiments.runner: mysql full case 32/34 (S4 T1 bitflip rep 1) 22.3s
+2026-12-18 22:16:58,078 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:17:03,065 INFO dbrecovery.experiments.runner: mysql: loaded full in 11.9s
+2026-12-18 22:17:09,544 INFO dbrecovery.experiments.runner: mysql full case 33/34 (S4 T2 truncate rep 1) 18.4s
+2026-12-18 22:17:18,254 INFO dbrecovery.engines.mysql.client: MySQL loaded {'customers': 99441, 'sellers': 3095, 'products': 32951, 'orders': 99441, 'order_items': 112650, 'payments': 103886}
+2026-12-18 22:17:28,234 INFO dbrecovery.experiments.runner: mysql: loaded full in 18.7s
+2026-12-18 22:17:40,995 INFO dbrecovery.experiments.runner: mysql full case 34/34 (S4 T2 bitflip rep 1) 31.5s

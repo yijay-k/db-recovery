@@ -60,8 +60,8 @@ shop data, then measures which one recovers faster, with less data lost, and wit
 | Integrity checker (completeness, records lost, stale rows) | Done, tested |
 | Code audit | Done, see `docs/AUDIT.md` |
 | Experiment runner (S1–S4 × sizes × repetitions → CSV) | Done. Unit-tested; live-tested on MongoDB. MySQL part runs after `make mysql-setup` |
-| **Full experiment run (`make experiment`)** | **MongoDB done** (all 5 sizes, 0 errors): `results/final-mongodb/`. **MySQL not run yet** (needs `make mysql-setup`), then `make experiment ENGINES=mysql RUN=final-mysql SIZES=10k,25k,50k,full`, merge with the same SIZES, `make analyse` |
-| Charts / results tables / Excel workbook (`make analyse`) | Done. Real results land in `results/final/` after the full run |
+| **Full experiment run (`make experiment`)** | **Done.** Both engines, 10k/25k/50k/full, 5 repetitions + 1 warm-up, 0 errors: `results/final/` (merged). Per engine: `results/final-mongodb/` (also has scale5x), `results/final-mysql/` |
+| Charts / results tables / Excel workbook (`make analyse`) | Done: `results/final/RESULTS.md`, `charts/`, `tables/`, `results.xlsx` |
 | Literature notes for the report | In `report-notes/` (students write the final prose) |
 
 ---
