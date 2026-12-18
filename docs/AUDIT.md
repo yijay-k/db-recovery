@@ -46,5 +46,7 @@ Tests: 82 passed, 5 skipped (MySQL). Coverage is 81% with MySQL skipped.
 - All MySQL integration tests (blocked on `MYSQL_ROOT_PASSWORD`, then `make mysql-setup`). In particular, whether
   `SESSION_VARIABLES_ADMIN` is enough for `SET sql_log_bin` on 9.0. Setup checks this and names the missing
   privilege if not.
-- The experiment runner (scenarios S1–S4, repetitions, CSV output) isn't written yet and needs the same audit once
-  it is.
+- The experiment runner now exists (`dbrecovery/experiments/`, `make experiment`). Its MongoDB path ran end to end
+  (smoke, quick and the full matrix on 18 Dec 2026). Its MySQL path is unit-tested but waits on `make mysql-setup`.
+  A second runner (`dbrecovery/experiment/`, `make run`) was written in parallel on 18 Dec and removed when the two
+  were merged; it is still in git history (commit 8102f5b).
