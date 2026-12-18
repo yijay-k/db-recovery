@@ -34,6 +34,7 @@ data:            ## row counts for every dataset size (needs data/raw/olist_*.cs
 	$(CLI) data summary
 
 ENGINES ?= mysql,mongodb
+SIZES ?= 10k,25k,50k,full,scale5x
 RUN ?= final
 
 experiment-smoke: ## 1-minute check on the tiny test dataset (no Kaggle data needed)
@@ -45,13 +46,13 @@ experiment-quick: ## short real run: 1k orders, 1 repetition (needs data/raw)
 	$(CLI) experiment run --quick --engines $(ENGINES) --out results/quick
 
 experiment:      ## FULL matrix, all sizes x 5 runs + warm-up (hours) -> results/$(RUN)/raw.csv
-	$(CLI) experiment run --engines $(ENGINES) --out results/$(RUN)
+	$(CLI) experiment run --engines $(ENGINES) --sizes $(SIZES) --out results/$(RUN)
 
 experiment-resume: ## continue an interrupted full run
-	$(CLI) experiment run --engines $(ENGINES) --out results/$(RUN) --resume
+	$(CLI) experiment run --engines $(ENGINES) --sizes $(SIZES) --out results/$(RUN) --resume
 
 experiment-merge: ## join per-engine runs: make experiment-merge RUN=final INPUTS="results/final-mongodb results/final-mysql"
-	$(CLI) experiment merge --out results/$(RUN) --inputs $(INPUTS)
+	$(CLI) experiment merge --out results/$(RUN) --inputs $(INPUTS) --sizes $(SIZES)
 
 analyse:         ## tables + charts + RESULTS.md for results/$(RUN), and refresh README's Results section
 	$(CLI) analyse --run results/$(RUN) --readme

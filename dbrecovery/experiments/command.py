@@ -125,7 +125,7 @@ def cmd_merge(args: argparse.Namespace) -> int:
 
     if not args.out:
         raise ValueError("merge needs --out for the combined run")
-    rows = merge_runs([_absolute(p) for p in args.inputs], _absolute(args.out))
+    rows = merge_runs([_absolute(p) for p in args.inputs], _absolute(args.out), tuple(args.sizes))
     print(f"Merged {rows} rows from {len(args.inputs)} runs into {_absolute(args.out) / 'raw.csv'}")
     return 0
 
