@@ -15,6 +15,7 @@ and integrity.
 >   every raw row (`raw`). Open it in Excel or Google Sheets to make your own charts.
 > - `results/final/tables/*.csv` and `results/final/raw.csv`: the same data as plain CSV.
 > - `results/final/environment.json`: machine, server and tool versions, for the test-environment table.
+> - `docs/screenshots/*.png`: screenshots of the code running and its results, for the appendix (see "Evidence of execution" in README.md).
 >
 > Only use numbers that are in these files. If `results/final/` doesn't exist yet, the full run hasn't been pushed.
 
@@ -160,6 +161,52 @@ automatically; times are mean ± standard deviation over the 5 measured runs.
 | `tables/corruption.csv` | corrupted-backup detection |
 | `tables/resources.csv`, `charts/resources.png` | CPU and memory |
 | `tables/privileges.csv` | least-privilege accounts each step needs (access control) |
+
+---
+
+## Evidence of execution
+
+Screenshots of the code running on the test machine (Apple M2, macOS 15.3.1, MySQL 9.0.0, MongoDB 8.0.8),
+taken on 21 Dec 2026 with `bash scripts/evidence.sh`, which runs each step below in turn. The numbers match
+`results/final/` and the report.
+
+| # | Step | Command |
+|---|---|---|
+| 1 | Environment check: tools, settings, both servers and the dataset are ready | `make doctor` |
+| 2 | Unit tests: 129 passed | `make test-unit` |
+| 3 | Live run of every failure scenario on MySQL and MongoDB (1k orders, 0 failed) | `make experiment-quick` |
+| 4 | Last lines of the full runs used in the report (18 Dec 2026) | `tail results/final-*/run.log` |
+| 5 | Results rebuilt from the raw data: PITR loses 0 records, a full restore loses 624 | `make analyse RUN=final` |
+
+**1. Environment check**
+
+![make doctor](docs/screenshots/01-environment-check.png)
+
+**2. Unit tests**
+
+![make test-unit](docs/screenshots/02-unit-tests.png)
+
+**3. Live run on both databases**
+
+![make experiment-quick](docs/screenshots/03-live-run-both-databases.png)
+
+**4. Full experiment runs used in the report**
+
+![run logs](docs/screenshots/04-full-run-logs.png)
+
+**5. Results rebuilt from the raw data**
+
+![make analyse](docs/screenshots/05-results-from-raw-data.png)
+
+**Charts produced by the run** (`results/final/charts/`, 300 dpi):
+
+| Backup time | Backup size |
+|---|---|
+| ![](results/final/charts/backup_time.png) | ![](results/final/charts/backup_size.png) |
+| **Restore time** | **Records lost (full restore vs PITR)** |
+| ![](results/final/charts/restore_time.png) | ![](results/final/charts/records_lost.png) |
+| **CPU and memory** | |
+| ![](results/final/charts/resources.png) | |
 
 ---
 

@@ -18,6 +18,7 @@ how to set it up from zero, how to check each step, how to fix common problems, 
 >   every raw row (`raw`). Open it in Excel or Google Sheets to make your own charts.
 > - `results/final/tables/*.csv` and `results/final/raw.csv`: the same data as plain CSV.
 > - `results/final/environment.json`: machine, server and tool versions, for the test-environment table.
+> - `docs/screenshots/*.png`: screenshots of the code running and its results, for the appendix (see "Evidence of execution" in README.md).
 >
 > Only use numbers that are in these files. If `results/final/` doesn't exist yet, the full run hasn't been pushed.
 
