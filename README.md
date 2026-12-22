@@ -465,7 +465,6 @@ publishing `raw.csv`.
 - `mysqldump --source-data` briefly takes a server-wide read lock, so experiments run on an idle server.
 - `mongodump --db` isn't a point-in-time snapshot under concurrent writes. Base backups are taken while the
   database is quiet.
-- The 5× scale-up repeats rows with new IDs, so its compression ratios are optimistic.
 - Restore times are measured with a warm operating-system file cache.
 - MongoDB oplog replay needs an account with unlimited rights (`anyAction`). This is a real least-privilege gap.
 - S2 drops `products`. In MySQL, `order_items` references it, so the drop is only possible with foreign-key checks
