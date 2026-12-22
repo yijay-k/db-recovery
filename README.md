@@ -9,7 +9,7 @@ and integrity.
 
 > **Writing the report, not running the code?** You don't need any setup. The results are already in the repo:
 > - `HANDOVER.md`: what to use for which part of the report, and the rules for using the numbers.
-> - `results/final/RESULTS.md`: every results table (mean ± SD over 5 repetitions, 1 warm-up left out) with the charts.
+> - `results/final/RESULTS.md`: every results table (S1–S3: mean ± SD over 5 repetitions, 1 warm-up left out; S4: single runs) with the charts.
 > - `results/final/charts/*.png`: the charts, 300 dpi, ready for the report.
 > - `results/final/results.xlsx`: every table on its own sheet, plus every measured repetition (`measured`) and
 >   every raw row (`raw`). Open it in Excel or Google Sheets to make your own charts.
@@ -35,18 +35,22 @@ The failure scenarios are:
 ## Methodology flow
 
 <p align="center">
-  <img src="docs/methodology-flow.png" alt="Methodology flowchart: prepare the Olist data, load it into MySQL and MongoDB, fingerprint it, back it up with a least-privilege user, save SHA-256 checksums, inject a failure, check the checksum, restore, fingerprint again, compare and repeat five times" width="420">
+  <img src="docs/methodology-flow.png" alt="Methodology flowchart: prepare the Olist data, load it into MySQL and MongoDB, fingerprint it, back it up with a least-privilege user, inject a failure, check the SHA-256 checksum in S4, restore, fingerprint again, compare, then repeat S1 to S3 five times after a warm-up and run each S4 case once" width="420">
 </p>
 
-1. Download the Olist dataset, clean it and build the dataset sizes (10k / 25k / 50k / full / 5×).
+1. Download the Olist dataset, clean it and build the dataset sizes. The final MySQL vs MongoDB
+   comparison uses 10k / 25k / 50k / full. The 5× scale-up was only run on MongoDB (`results/final-mongodb/`).
 2. Load the same data into MySQL (6 tables) and MongoDB (4 collections, with order items and payments embedded in
    each order).
 3. Take a fingerprint of the data before anything goes wrong.
-4. Back up with the least-privilege backup user (T1 to T4) and save a SHA-256 checksum of every backup file.
-5. Inject one failure (S1 to S4).
-6. Check the backup's checksum. A corrupted backup is recorded as detected and is not restored.
+4. Back up with the least-privilege backup user (T1 to T4).
+5. Inject one failure (S1 to S4). For S4, a SHA-256 checksum of the backup is saved first, then the backup is
+   corrupted and the database is dropped.
+6. In S4 only, check the backup against its checksum and record whether the corruption was detected. The restore is
+   still attempted, to see what the restore tool does with a damaged backup.
 7. Restore (full restore, point-in-time replay or partial restore) and take a second fingerprint.
-8. Compare the two fingerprints for RTO, RPO, completeness and integrity, then repeat five times.
+8. Compare the two fingerprints for RTO, RPO, completeness and integrity. S1 to S3 have 1 warm-up run (left out) and
+   5 measured runs per dataset size. Each S4 case (T1 or T2, truncated or bit-flipped) runs once per dataset size.
 
 This is Fig. 1 in the report.
 
@@ -113,7 +117,7 @@ Stop MongoDB with `make mongo-stop`. Run `make help` to list all commands.
 ```bash
 make experiment-smoke     # about 1 minute, tiny test dataset, no Kaggle data needed
 make experiment-quick     # 1k orders, 1 repetition: a real dry run (needs data/raw)
-make experiment           # the full matrix: every size x (1 warm-up + 5 runs). Takes hours.
+make experiment           # the full matrix: every size, S1-S3 x (1 warm-up + 5 runs), S4 once. Takes hours.
 make experiment-resume    # continue the full run after an interruption (already-finished cases are skipped)
 ```
 Add `ENGINES=mongodb` (or `ENGINES=mysql`) to run one database only. To run the two databases at different
@@ -141,7 +145,7 @@ What each case does:
 | S1-T1 / S1-T2 | whole database dropped | full dump / gzip dump restored | warm-up + 5 |
 | S2-T4 / S2-T1 | `products` table/collection dropped | that table only / everything restored | warm-up + 5 |
 | S3-T1 and S3-T3 | 200 new orders + 100 status changes after the backup, then 10% of orders deleted | full restore vs full restore + log replay up to the delete (PITR) | warm-up + 5 |
-| S4 | backup truncated or one bit flipped (T1 and T2), database lost | SHA-256 check, then a restore attempted anyway | once |
+| S4 | backup truncated or one bit flipped (T1 and T2), database lost | SHA-256 check, then a restore attempted anyway | once per backup type and damage type |
 
 ### 8. Turn the results into tables and charts
 ```bash
@@ -150,7 +154,8 @@ make analyse-smoke        # same for the smoke run (README untouched)
 ```
 Each table is also a CSV in `results/<run>/tables/` (opens in Excel), and each chart is a 300 dpi PNG in
 `results/<run>/charts/` sized for the IEEE template. Warm-up runs and failed attempts are left out
-automatically; times are mean ± standard deviation over the 5 measured runs.
+automatically; times are mean ± standard deviation over the measured runs (5 per S1–S3 case; T1 backup times
+have n = 15 because S1, S2 and S3 each take a T1 backup). S4 cases have a single run.
 
 | File | Use it for |
 |---|---|
@@ -470,7 +475,7 @@ publishing `raw.csv`.
 - S2 drops `products`. In MySQL, `order_items` references it, so the drop is only possible with foreign-key checks
   turned off (as an administrator forcing it would). With checks on, MySQL refuses the drop, which is itself a
   protection MongoDB doesn't have.
-- The S4 corruption cases run once per size (they test detection, not speed).
+- Each S4 corruption case (T1 or T2, truncated or bit-flipped) runs once per size (they test detection, not speed).
 - Log backups are not like-for-like: `mysqlbinlog` copies whole binary log files (all databases, including events
   after the accident), while the oplog dump is filtered to this database and time window. On an otherwise idle
   server the difference is small, but compare `log_backup_*` with care.

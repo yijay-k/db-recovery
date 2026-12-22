@@ -12,7 +12,7 @@ how to set it up from zero, how to check each step, how to fix common problems, 
 
 > **Writing the report, not running the code?** You don't need any setup. The results are already in the repo:
 > - `HANDOVER.md`: what to use for which part of the report, and the rules for using the numbers.
-> - `results/final/RESULTS.md`: every results table (mean ± SD over 5 repetitions, 1 warm-up left out) with the charts.
+> - `results/final/RESULTS.md`: every results table (S1–S3: mean ± SD over 5 repetitions, 1 warm-up left out; S4: single runs) with the charts.
 > - `results/final/charts/*.png`: the charts, 300 dpi, ready for the report.
 > - `results/final/results.xlsx`: every table on its own sheet, plus every measured repetition (`measured`) and
 >   every raw row (`raw`). Open it in Excel or Google Sheets to make your own charts.
@@ -61,7 +61,7 @@ shop data, then measures which one recovers faster, with less data lost, and wit
 | Integrity checker (completeness, records lost, stale rows) | Done, tested |
 | Code audit | Done, see `docs/AUDIT.md` |
 | Experiment runner (S1–S4 × sizes × repetitions → CSV) | Done. Unit-tested; live-tested on MongoDB. MySQL part runs after `make mysql-setup` |
-| **Full experiment run (`make experiment`)** | **Done.** Both engines, 10k/25k/50k/full, 5 repetitions + 1 warm-up, 0 errors: `results/final/` (merged). Per engine: `results/final-mongodb/` (also has scale5x), `results/final-mysql/` |
+| **Full experiment run (`make experiment`)** | **Done.** Both engines, 10k/25k/50k/full, S1–S3 with 5 repetitions + 1 warm-up, S4 once per case, 0 errors: `results/final/` (merged). Per engine: `results/final-mongodb/` (also has scale5x), `results/final-mysql/` |
 | Charts / results tables / Excel workbook (`make analyse`) | Done: `results/final/RESULTS.md`, `charts/`, `tables/`, `results.xlsx` |
 | Literature notes for the report | In `report-notes/` (students write the final prose) |
 

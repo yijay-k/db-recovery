@@ -45,7 +45,7 @@ experiment-quick: ## short real run: 1k orders, 1 repetition (needs data/raw)
 	rm -rf results/quick
 	$(CLI) experiment run --quick --engines $(ENGINES) --out results/quick
 
-experiment:      ## FULL matrix, all sizes x 5 runs + warm-up (hours) -> results/$(RUN)/raw.csv
+experiment:      ## FULL matrix, all sizes, S1-S3 x 5 runs + warm-up, S4 once (hours) -> results/$(RUN)/raw.csv
 	$(CLI) experiment run --engines $(ENGINES) --sizes $(SIZES) --out results/$(RUN)
 
 experiment-resume: ## continue an interrupted full run
